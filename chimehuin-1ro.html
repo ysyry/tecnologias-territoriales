@@ -368,45 +368,49 @@ function correrHasta(pr,tapadoEn,T){
 }
 const tiene=(pr,t)=>JSON.stringify(pr).includes(`"t":"${t}"`);
 
+// Los correctores marcan bien todo lo que funciona: lo indispensable es «mal»,
+// y lo que haría quedar mejor el dispositivo va como consejo (no frena).
+let CONSEJOS=[];
+const avisa=S=>S.L[0]||S.sonoAlguna, avisoAlguno=S=>S.rojaAlguna||S.sonoAlguna;
 function revisarRio(pr){
-  const mal=[];
-  if(!pr.siempre)mal.push('Armalo adentro de «siempre»: tiene que mirar el río todo el tiempo.');
-  else if(!pr.siempre.length)mal.push('«Siempre» está vacío. Empezá por «si el agua tapa el sensor».');
-  else if(!tiene({x:pr.siempre},'sitapado'))mal.push('Falta la pregunta: «si el agua tapa el sensor».');
-  if(mal.length)return mal;
+  const mal=[];CONSEJOS=[];
+  if(!tiene(pr,'sitapado'))return ['Falta la pregunta: «si el agua tapa el sensor».'];
+  if(!pr.siempre||!tiene({x:pr.siempre},'sitapado'))return ['Poné la pregunta adentro de «siempre»: así mira el río todo el tiempo, no una sola vez.'];
   const crece=correrHasta(pr,()=>true,8), calmo=correrHasta(pr,()=>false,8), baja=correrHasta(pr,t=>t<3,10);
-  if(!crece.L[0])mal.push('Río crecido: no se prende la roja.');
-  if(crece.L[1])mal.push('Río crecido: sigue la verde prendida.');
-  if(!crece.sonoAlguna)mal.push('Río crecido: no suena.');
-  if(!calmo.L[1])mal.push('Río tranquilo: no se prende la verde.');
-  if(calmo.sonoAlguna||calmo.L[0])mal.push('Río tranquilo: avisa igual.');
-  if(!mal.length&&(baja.L[0]||!baja.L[1]))mal.push('El río bajó y la roja sigue prendida.');
+  if(!avisoAlguno(crece))mal.push('Cuando el río crece, no avisa: ni luz roja ni sonido.');
+  if(!calmo.L[1])mal.push('Con el río tranquilo no se prende la verde.');
+  if(avisoAlguno(calmo))mal.push('Con el río tranquilo avisa igual.');
+  if(mal.length)return mal;
+  if(!crece.rojaAlguna)CONSEJOS.push('Podés sumar la luz roja cuando el río crece: se ve de lejos.');
+  if(!crece.sonoAlguna)CONSEJOS.push('Podés sumar el sonido: así se enteran aunque no estén mirando.');
+  if(crece.L[1])CONSEJOS.push('Cuando el río crece, apagá la verde: si no, quedan las dos prendidas.');
+  if(baja.L[0])CONSEJOS.push('Cuando el río baja, apagá la roja.');
   return mal;
 }
 function revisarOla(pr){
-  const mal=revisarRio(pr);if(mal.length)return mal;
+  const mal=revisarRio(pr);if(mal.length)return mal;const c=CONSEJOS;
   // la ola: tapa el sensor un segundo, en el segundo 2
   const ola=correrHasta(pr,t=>t>=2&&t<3,12);
-  if(ola.rojaAlguna||ola.sonoAlguna)mal.push('Salpicó una ola y avisó igual. Que espere y vuelva a mirar.');
+  if(avisoAlguno(ola))mal.push('Salpicó una ola y avisó igual. Que espere un poco y vuelva a mirar.');
   const crece=correrHasta(pr,t=>t>=2,14);
-  if(!crece.L[0]||!crece.sonoAlguna)mal.push('Ahora el río crecido no avisa. Si sigue tapado, que avise.');
-  return mal;
+  if(!avisoAlguno(crece))mal.push('Ahora, cuando el río crece, no avisa. Si sigue tapado, que avise.');
+  CONSEJOS=c;return mal;
 }
 const N_CHAL=6;
 function revisarChalecos(pr){
-  const mal=[];
+  const mal=[];CONSEJOS=[];
   if(!pr.boton)return ['Falta «cuando aprietan el botón».'];
-  if(!tiene({x:pr.boton},'sumar'))mal.push('Falta contar cada chaleco: «sumar 1 al contador».');
-  if(!tiene({x:pr.boton},'sicont'))mal.push('Falta la pregunta: «si el contador es…».');
-  if(mal.length)return mal;
+  if(!tiene({x:pr.boton},'sumar'))return ['Falta contar cada chaleco: «sumar 1 al contador».'];
+  if(!tiene({x:pr.boton},'sicont'))return ['Falta la pregunta: «si el contador es…».'];
   const {S,run}=maquina(pr,()=>false);run(pr.empezar);
   const fotos=[];
   for(let k=1;k<=N_CHAL;k++){run(pr.boton);fotos.push([...S.L])}
   const antes=fotos[N_CHAL-2],fin=fotos[N_CHAL-1];
-  if(antes[1])mal.push(`Con ${N_CHAL-1} ya se prende la verde. Mirá el número.`);
-  if(!fin[1])mal.push(`Con los ${N_CHAL} no se prende la verde.`);
-  else if(!antes[1]&&!antes[0])mal.push('Mientras faltan, tiene que estar la roja. Prendela al encender.');
-  if(fin[0])mal.push('Volvieron todos y la roja sigue prendida.');
+  if(antes[1])mal.push(`Con ${N_CHAL-1} ya se prende la verde. Mirá el número del contador.`);
+  if(!fin[1])mal.push(`Con los ${N_CHAL} chalecos no se prende la verde.`);
+  if(mal.length)return mal;
+  if(!antes[0])CONSEJOS.push('Podés prender la roja al encender: así se ve que todavía faltan.');
+  if(fin[0])CONSEJOS.push('Cuando vuelven todos, apagá la roja.');
   return mal;
 }
 
@@ -558,7 +562,8 @@ function armar(cont,k,conV,conBoton){
   const bp=el('button','btn','Una pista');bp.type='button';
   f.append(bc,bp);const out=el('div');const pis=el('div');rv.append(f,out,pis);cont.append(rv);
   const mostrarPistas=()=>{pis.innerHTML='';for(let i=0;i<(E.pis[k]||0);i++)pis.append(el('div','pista',PISTAS[k][i]));bp.hidden=(E.pis[k]||0)>=PISTAS[k].length||s.ok};
-  const mostrar=mal=>{out.innerHTML='';if(s.ok){out.append(el('p','res bien','✓ ¡Anda!'));bp.hidden=true;return}
+  const mostrar=mal=>{out.innerHTML='';if(s.ok){out.append(el('p','res bien','✓ ¡Anda! El dispositivo hace lo que tiene que hacer.'));bp.hidden=true;
+      if(mal&&CONSEJOS.length){out.append(el('p','ayuda','Si querés, para que quede todavía mejor:'));const ul=el('ul');CONSEJOS.forEach(m=>ul.append(el('li',null,m)));out.append(ul)}return}
     if(!mal)return;out.append(el('p','res mal','Todavía no:'));const ul=el('ul');mal.slice(0,1).forEach(m=>ul.append(el('li',null,m)));out.append(ul)};
   bc.onclick=()=>{apagar();const mal=REVISA[k](prog);
     if(!s.ok){s.i++;s.ok=!mal.length;s.ok1=s.ok&&s.i===1&&!(E.pis[k]);s.pg=enPalabras(prog)}
@@ -573,7 +578,7 @@ function armar(cont,k,conV,conBoton){
 function progEj(k,mal){
   const s=E.int[k]||{i:0};const pr=E.progs[k]||PROG_INICIO[k]();
   return {c:{rio:'Programa · el río crece',ola:'Programa · la ola (bug)',chal:'Programa · los chalecos'}[k],t:'programa',
-    q:enPalabras(pr)+(mal.length?'  ⟶ FALTA: '+mal[0]:'  ⟶ ANDA'),i:s.i||0,ok:!!s.ok,ok1:!!s.ok1,p:E.pis[k]||0,s:!s.ok,sg:0};
+    q:enPalabras(pr)+(mal.length?'  ⟶ FALTA: '+mal[0]:'  ⟶ ANDA'+(CONSEJOS.length?' (podría mejorar: '+CONSEJOS.join(' ')+')':'')),i:s.i||0,ok:!!s.ok,ok1:!!s.ok1,p:E.pis[k]||0,s:!s.ok,sg:0};
 }
 // investigar el lugar: pistas que se destapan tocándolas. Hasta destaparlas todas, no sigue.
 function pistas(cont,clave,lista){
