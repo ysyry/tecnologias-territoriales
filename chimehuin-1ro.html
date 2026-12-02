@@ -232,8 +232,27 @@ function mandar(paso,titulo,ejs){
     total:autos.length,resueltos:autos.filter(x=>x.ok).length,sinAyuda:autos.filter(x=>x.ok1).length,
     pistas:ejs.reduce((s,x)=>s+(x.p||0),0),salteadas:ejs.filter(x=>x.s).length,
     seg:Math.round((Date.now()-(E.t0[paso]||Date.now()))/1000),paso,ejs};
-  const a=cola();a.push(t);LS.set(K_DAT,a);
+  const a=cola();a.push(t,...filasRespuesta(t,'r'));LS.set(K_DAT,a);
   E.mand[paso]=t.id;E.ok[paso]=false;guardar();pintarLlego();enviarPendientes();
+}
+// El buzón publicado sólo escribe la hoja «Tandas» (la de «Detalle» queda vacía).
+// Por eso cada respuesta va además como una fila propia de Tandas, con la pregunta
+// y lo que respondió (o el programa que armó) en la columna «Sala».
+function filasRespuesta(t,pre){
+  return (t.ejs||[]).map((x,i)=>({id:pre+t.id+'-'+i,alumno:t.alumno,anio:'1ro',fecha:t.fecha,ts:t.ts,
+    sala:'chimehuin1ro-resp',salaNom:('Chimehuín · '+x.c+' → '+x.q).slice(0,900),modo:'practica',
+    total:1,resueltos:x.ok?1:0,sinAyuda:x.ok1?1:0,pistas:x.p||0,salteadas:x.s?1:0,seg:t.seg||0}));
+}
+// #recuperar: vuelve a mandar, respuesta por respuesta, todo lo que quedó guardado en esta compu
+function recuperar(){
+  const a=cola(), orig=a.filter(t=>t.sala&&t.sala.startsWith('chimehuin1ro-')&&t.sala!=='chimehuin1ro-resp'&&t.ejs);
+  const ya=new Set(a.map(t=>t.id));let n=0;const quienes=new Set();
+  orig.filter(t=>!ya.has('r'+t.id+'-0')).forEach(t=>filasRespuesta(t,'R').forEach(f=>{if(!ya.has(f.id)){a.push(f);n++;quienes.add(t.alumno)}}));
+  LS.set(K_DAT,a);enviarPendientes();
+  const V=$('vista');V.innerHTML='';const c=el('section','panel');
+  c.append(el('h2',null,'Recuperar respuestas'),el('p','txt',n?`Mandando ${n} respuestas de: ${[...quienes].join(', ')}.`:'En esta compu no hay respuestas guardadas del río (o ya se recuperaron).'),
+    el('p','ayuda','Dejá la página abierta un minuto para que salgan todas.'));
+  V.append(c);
 }
 function pintarLlego(){
   const s=document.querySelector('.llego[data-paso]');if(!s)return;
@@ -762,7 +781,8 @@ function pintarFin(V){
   if(pend){enviarPendientes();setTimeout(()=>{if(E.paso>=PASOS.length)pintar()},4000)}
 }
 
-pintar();
+if(location.hash==='#recuperar')recuperar();else pintar();
+window.addEventListener('hashchange',()=>{if(location.hash==='#recuperar')recuperar()});
 enviarPendientes();
 </script>
 </body>
