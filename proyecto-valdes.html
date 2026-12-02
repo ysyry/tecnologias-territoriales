@@ -162,6 +162,9 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 .colrow label{font-size:.8em;display:flex;gap:4px;align-items:center}
 .colrow .x{background:none;border:0;color:var(--rojo);font-size:1.2em;cursor:pointer}
 .mas{align-self:flex-start;font:700 .8em var(--f-cuerpo);border-radius:999px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+.solo-tarea{display:none} body.tarea .solo-tarea{display:block} body.tarea .solo-clase{display:none}
+.como{background:var(--hoja);border:1.5px dashed var(--violeta);border-radius:12px;padding:14px 18px;font-size:.9em}
+.como ol{margin:6px 0 0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
 .saberes{display:flex;flex-direction:column;gap:14px}
 .sab{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 24px;border-top:1px solid var(--raya);padding-top:14px}
 .sab b{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.05em}
@@ -183,6 +186,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <p class="bajada">El área protegida de Península Valdés convocó a nuestro equipo de investigación. Quieren saber <b>qué animales hay, dónde y cuándo</b>, sin molestarlos, y que les propongamos un sistema para registrarlos. Antes de proponer nada, el equipo tiene que entender qué se sabe hoy: mucha gente que pasó por la península, como nosotros en noviembre, subió fotos de los animales a <b>ArgentiNat</b>. Juntamos <b>5.042 de esas observaciones</b> en una tabla, desde 1980 hasta este año.</p>
   </header>
 
+  <div class="solo-tarea entrega" style="gap:8px"><p style="font-weight:700;color:var(--tinta)">Tarea: la etapa 1, la investigación</p><p>Hacela con la compu, con tiempo. Cada paso explica cómo armar la consulta en Explorando datos. Cuando la página marca ✓, está bien. Al final, explicá cada consulta con tus palabras y tocá <b>Mandar la investigación al equipo</b>.</p></div>
   <h2 class="etapa">Etapa 1 · La investigación</h2>
   <section class="parte" aria-labelledby="i1">
     <div class="num">Investigación · 1</div>
@@ -219,20 +223,26 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <div class="consulta" data-k="n">
       <p class="q">1. ¿Cuántas veces se registró tu especie?</p>
       <p class="paso-c">Un filtro: <code>especie</code> igual a tu especie. Después, contar.</p>
+      <div class="como solo-tarea"><b>Cómo se hace en Explorando:</b><ol><li>Abrí Explorando con el botón de la parte 2. En la pantalla de tipos, poné <code>id</code>, <code>anio</code> y <code>mes</code> como <b>texto</b> y tocá Confirmar.</li><li>Escribí la pregunta grande y tu nombre, y tocá «Empezar a construir consultas». Después escribí la pregunta de esta consulta y tocá Seguir.</li><li><b>Filtros:</b> columna <code>especie</code>, operador <code>==</code>, valor tu especie. Tocá <b>+ Agregar este filtro</b>: tiene que aparecer arriba.</li><li><b>Operación:</b> «Contar / Sumar / Promediar» → «Contar filas». Ejecutar.</li><li>Abrí «Ver el código Python» y copiá la línea que empieza con <code>d = df[</code>.</li></ol></div>
       <div class="fila"><input class="n" type="number" min="0" aria-label="Cantidad"><button type="button">Revisar</button><span class="res"></span></div>
       <input class="py" placeholder="La línea de Python que te dio la respuesta" aria-label="Línea de Python">
+      <input class="t expl solo-tarea" placeholder="Explicá con tus palabras qué hace esa línea" aria-label="Explicación de la línea">
     </div>
     <div class="consulta" data-k="mes">
       <p class="q">2. ¿En qué mes se registra más?</p>
       <p class="paso-c">El mismo filtro, y agrupar por <code>mes</code>.</p>
+      <div class="como solo-tarea"><b>Cómo se hace:</b><ol><li>Tocá «← Ajustar la consulta». El filtro de tu especie queda puesto.</li><li><b>Operación:</b> «Agrupar» → agrupar por <code>mes</code>, «Contar cuántas hay». Ejecutar.</li><li>El primero de la lista es el mes con más registros. El 3 es marzo; el 11, noviembre.</li><li>Copiá la línea que empieza con <code>resultado = d.groupby</code>.</li></ol></div>
       <div class="fila"><select class="sel mes" aria-label="Mes"><option value="">Elegí el mes…</option></select><button type="button">Revisar</button><span class="res"></span></div>
       <input class="py" placeholder="La línea de Python que te dio la respuesta" aria-label="Línea de Python">
+      <input class="t expl solo-tarea" placeholder="Explicá con tus palabras qué hace esa línea" aria-label="Explicación de la línea">
     </div>
     <div class="consulta" data-k="ver">
       <p class="q">3. ¿Cuántas de esas observaciones están verificadas?</p>
       <p class="paso-c">«Verificada» quiere decir que otras personas miraron la foto y están de acuerdo con qué animal es. Sumá un filtro sobre <code>calidad</code>.</p>
+      <div class="como solo-tarea"><b>Cómo se hace:</b><ol><li>Volvé a filtros y agregá otro: <code>calidad</code> <code>==</code> <code>verificada</code>. Ahora hay dos filtros.</li><li><b>Operación:</b> «Contar filas». Ejecutar.</li><li>Copiá la línea que empieza con <code>d = df[</code>: tiene que tener los dos filtros unidos con <code>&amp;</code>.</li></ol></div>
       <div class="fila"><input class="n" type="number" min="0" aria-label="Cantidad"><button type="button">Revisar</button><span class="res"></span></div>
       <input class="py" placeholder="La línea de Python que te dio la respuesta" aria-label="Línea de Python">
+      <input class="t expl solo-tarea" placeholder="Explicá con tus palabras qué hace esa línea" aria-label="Explicación de la línea">
     </div>
   </section>
 
@@ -251,6 +261,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <div class="consulta" data-k="lib">
       <p class="q">¿Cuántas observaciones de tu especie tienen una licencia que sirve para el folleto?</p>
       <p class="paso-c">Filtrá por tu especie y agrupá por <code>licencia</code>. Sumá las tres que sirven.</p>
+      <div class="como solo-tarea"><b>Cómo se hace:</b><ol><li>Sacá el filtro de calidad (la ✕ al lado), y dejá el de tu especie.</li><li><b>Operación:</b> «Agrupar» → agrupar por <code>licencia</code>, «Contar cuántas hay».</li><li>Sumá las cantidades de <code>cc0</code>, <code>cc-by</code> y <code>cc-by-sa</code>.</li></ol></div>
       <div class="fila"><input class="n" type="number" min="0" aria-label="Cantidad"><button type="button">Revisar</button><span class="res"></span></div>
     </div>
   </section>
@@ -269,6 +280,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <div class="fila"><button type="button" class="mandar" id="mandar1">Mandar la investigación al equipo</button><span class="res" id="mandarr1"></span></div>
   </section>
 
+  <div class="solo-clase">
   <h2 class="etapa">Etapa 2 · El sistema</h2>
   <section class="parte" aria-labelledby="t0">
     <div class="num">El laboratorio</div>
@@ -334,6 +346,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <div class="fila"><button type="button" class="mandar" id="mandar">Mandar la investigación y el diseño</button><span class="res" id="mandarr"></span></div>
   </section>
 
+  </div>
   <section class="parte" aria-labelledby="tsab">
     <div class="num">Saberes</div>
     <h2 id="tsab">Saberes recorridos y evaluados</h2>
@@ -362,6 +375,7 @@ function pintarQuien(){
 }
 pintarQuien();
 
+const TAREA=location.hash==='#tarea'; if(TAREA)document.body.classList.add('tarea');
 document.querySelectorAll('select.mes, #apuesta').forEach(s=>MESES.forEach((m,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=m;s.append(o)}));
 const animal=()=>$('animal').value;
 function verApuesta(){
@@ -464,17 +478,18 @@ function mandarTodo(cual){
   auto('Consulta 1 · cuántas veces se registró','n:'+a); ab('Consulta 1 · línea de Python',py[0]);
   auto('Consulta 2 · el mes con más registros','mes:'+a); ab('Consulta 2 · línea de Python',py[1]);
   auto('Consulta 3 · cuántas verificadas','ver:'+a); ab('Consulta 3 · línea de Python',py[2]);
+  if(TAREA)[...document.querySelectorAll('.consulta input.expl')].forEach((e,i)=>ab('Consulta '+(i+1)+' · su explicación',e.value.trim()));
   auto('Licencias · fotos que sirven para el folleto','lib:'+a); auto('Noviembre: más fotos no es más animales','nov');
   ab('Investigación · su dato y su conclusión',$('conclu').value.trim());
-  ab('Sistema · para quién',$('quienusa').value); ab('Sistema · el problema',$('problema').value.trim());
+  if(!TAREA){ab('Sistema · para quién',$('quienusa').value); ab('Sistema · el problema',$('problema').value.trim());
   [...document.querySelectorAll('.req')].forEach((r,i)=>ab('Sistema · requerimiento '+(i+1),r.value.trim()));
   ab('Diagrama · mide',elegidos('c-mide').join(', ')); ab('Diagrama · hace',elegidos('c-hace').join(', ')); ab('Diagrama · guarda',elegidos('c-guarda').join(', '));
   ab('La regla (código)',$('r-num').value&&$('r-sensor').value?$('r-cod').textContent:''); ab('Por qué ese número y cuándo falla',$('r-porque').value.trim()); ab('IA · ¿se da cuenta? ¿qué necesitaría para aprender?',$('r-ia').value.trim());
   ab('La tabla · columnas',COLS.filter(x=>x.n).map(x=>x.n+' ('+x.t+')').join(', ')); ab('La tabla · clave',(COLS.find(x=>x.k&&x.n)||{}).n||'');
-  ab('Licencia de sus datos',$('lic').value); ab('El nido de la especie amenazada',$('nido').value.trim());
+  ab('Licencia de sus datos',$('lic').value); ab('El nido de la especie amenazada',$('nido').value.trim());}
   const autos=ejs.filter(x=>x.t==='auto'), seg=Math.max(1,Math.round((Date.now()-T0)/1000));
   const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'3ro',fecha:SES.fecha,ts:new Date().toISOString(),
-    sala:'proyecto-valdes',salaNom:'Un sistema para Península Valdés',modo:'practica',total:autos.length,resueltos:autos.filter(x=>x.ok).length,sinAyuda:autos.filter(x=>x.ok1).length,pistas:0,salteadas:ejs.filter(x=>x.s).length,seg,ejs};
+    sala:TAREA?'proyecto-valdes-tarea':'proyecto-valdes',salaNom:TAREA?'Tarea · Península Valdés, la investigación':'Un sistema para Península Valdés',modo:'practica',total:autos.length,resueltos:autos.filter(x=>x.ok).length,sinAyuda:autos.filter(x=>x.ok1).length,pistas:0,salteadas:ejs.filter(x=>x.s).length,seg,ejs};
   const d=LS.get(K_DAT,[]);(Array.isArray(d)?d:[]).push(t);LS.set(K_DAT,d);
   MR.className='res';MR.textContent='Mandando…';
   fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)})
