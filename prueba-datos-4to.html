@@ -349,7 +349,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
   <section class="parte" aria-labelledby="t7">
     <div class="num">Web</div>
     <h2 id="t7">La página de la Municipalidad</h2>
-    <p>Para cerrar, tu equipo le entrega a la Municipalidad lo que pidió: un <b>index.html</b> con HTML, CSS y JavaScript que cuenta lo que encontraron y dice el riesgo del día con <b>tus reglas</b>. Si llegaste hasta acá, empezala hoy; si no, la terminamos la próxima clase. Lo que escribas queda guardado en esta compu.</p>
+    <p>Para cerrar, tu equipo le entrega a la Municipalidad lo que pidió: un <b>index.html</b> con HTML, CSS y JavaScript que cuenta lo que encontraron y dice el riesgo del día con <b>tus reglas</b>. Si llegaste hasta acá, empezala hoy; si no, la terminamos la próxima clase. Lo que escribas queda guardado en esta compu. Mientras trabajás, a la profe le llega sola una copia de tu página.</p>
     <div class="botones"><button type="button" id="web-empezar">Empezar con mi semáforo</button></div>
     <details class="ayuda"><summary>Ayuda memoria: colores, letras y clases</summary>
       <h3>Colores y letra de toda la página</h3>
@@ -642,6 +642,17 @@ $('web-bajar').addEventListener('click',()=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([v],{type:'text/html'})); a.download='index.html'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   regWeb('bajo','Web · bajó su index.html',v);});
 if($('web-cod').value) vistaWeb(); else $('web-prev').srcdoc='<p style="font-family:sans-serif;color:#777;padding:20px">Acá vas a ver tu página.</p>';
+/* copia automática de la página web: cada 3 minutos y al salir, sólo si cambió */
+let ULT_COPIA=null;
+function copiaWeb(){
+  const v=$('web-cod').value; if(!SES||!v.trim()||v===ULT_COPIA)return; ULT_COPIA=v;
+  const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'4to',fecha:SES.fecha,ts:new Date().toISOString(),
+    sala:'semaforo-fuego-copia',salaNom:'Semáforo de incendio · copia automática de la web',modo:'practica',total:1,resueltos:1,sinAyuda:1,pistas:0,salteadas:0,seg:Math.round((Date.now()-T0)/1000),
+    ejs:[{c:'Web · copia automática',t:'web',q:v.slice(0,45000),i:1,ok:true,ok1:true,p:0,s:false,sg:0}]};
+  fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)}).catch(()=>{ULT_COPIA=null});
+}
+setInterval(copiaWeb,180000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')copiaWeb()});
 function mandar(donde){
   const MR=$(donde);
   if(!SES){MR.className='res mal';MR.textContent='Escribí tu nombre arriba de todo.';const i=$('qnom');if(i){i.focus();i.scrollIntoView({block:'center'})}return;}
