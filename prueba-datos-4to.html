@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Tu sistema avisaría bien?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+[hidden]{display:none!important}
+/* 4to, fortalecimiento (03/12/2026): cada uno pone a prueba el sistema de su equipo (helada o riego) con datos reales de la Villa (Open-Meteo) y lo piensa como agente con estados. Mismo armado que proyecto-valdes.html. */
+:root{
+  --papel:#F3F1F7; --hoja:#FCFBFE; --raya:#DAD4E6;
+  --tinta:#161226; --texto:#3B3350; --tenue:#5F5779;
+  --violeta:#5B3FA8; --inf:#9A3A80; --inf-w:rgba(154,58,128,.10);
+  --rojo:#C8352E; --verde:#2E8B57; --sol:#C98A0B;
+  --f-titulo:"Bricolage Grotesque",Georgia,serif;
+  --f-cuerpo:Manrope,system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --papel:#0E0C18; --hoja:#1B1830; --raya:#332D50;
+  --tinta:#F6F3FF; --texto:#D6D0E8; --tenue:#ABA3C4;
+  --violeta:#B197EE; --inf:#E88BCB; --inf-w:rgba(232,139,203,.14);
+  --rojo:#F07068; --verde:#5CC98C; --sol:#F2C14E;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#0E0C18; --hoja:#1B1830; --raya:#332D50;
+  --tinta:#F6F3FF; --texto:#D6D0E8; --tenue:#ABA3C4;
+  --violeta:#B197EE; --inf:#E88BCB; --inf-w:rgba(232,139,203,.14);
+  --rojo:#F07068; --verde:#5CC98C; --sol:#F2C14E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--texto);font-family:var(--f-cuerpo);font-size:clamp(17px,1.6vw,22px);line-height:1.5;margin:0}
+main{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px 80px;display:flex;flex-direction:column;gap:clamp(48px,7vw,88px)}
+.rot{font-family:var(--f-mono);font-size:.7em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)}
+h1{font-family:var(--f-titulo);font-weight:800;color:var(--tinta);font-size:clamp(40px,6.4vw,84px);line-height:1;letter-spacing:-.02em;margin:.25em 0 0;text-wrap:balance}
+.bajada{font-size:1.25em;max-width:34em;margin:.6em 0 0;text-wrap:balance}
+h2{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:clamp(28px,3.4vw,42px);line-height:1.1;margin:0;text-wrap:balance}
+h3{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.3em;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.85em;background:var(--inf-w);border-radius:5px;padding:0 .3em;color:var(--tinta)}
+.parte{display:flex;flex-direction:column;gap:24px}
+.parte>.num{font-family:var(--f-mono);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)}
+.nota{color:var(--tenue);font-size:.9em}
+.explica{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.escalera{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.esc{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.esc:nth-child(2){margin-top:22px}.esc:nth-child(3){margin-top:44px}
+.esc b{font-family:var(--f-titulo);font-size:1.25em;color:var(--violeta)}
+.esc .ej{font-family:var(--f-mono);font-size:.85em;color:var(--tinta);background:var(--inf-w);border-radius:8px;padding:10px 12px}
+.esc small{color:var(--tenue)}
+@media (max-width:760px){.escalera{grid-template-columns:1fr}.esc:nth-child(n){margin-top:0}}
+.preg{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--raya);padding-top:22px}
+.preg>p.q{font-weight:700;color:var(--tinta)}
+.opc{display:flex;gap:10px;flex-wrap:wrap}
+.opc button{font:700 .85em var(--f-cuerpo);border-radius:999px;padding:10px 18px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+.opc button.ok{background:var(--verde);border-color:var(--verde);color:var(--hoja)}
+.opc button.no{border-color:var(--rojo);color:var(--rojo);text-decoration:line-through}
+.opc button.elegido{background:var(--violeta);color:var(--hoja)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--violeta);outline-offset:2px}
+.exp{background:var(--inf-w);border-radius:10px;padding:14px 18px;color:var(--tinta);font-size:.92em}
+.tarjetas{display:flex;flex-direction:column;gap:12px}
+.tarj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;background:var(--hoja);border:1.5px solid var(--raya);border-radius:12px;padding:14px 18px}
+.tarj .txt{color:var(--tinta);font-weight:600}
+.tarj .opc button{padding:7px 14px;font-size:.75em}
+.tarj.bien{border-color:var(--verde)}
+.tarj .exp{grid-column:1/-1}
+@media (max-width:760px){.tarj{grid-template-columns:1fr}}
+.cuenta{font-family:var(--f-mono);font-size:.85em;color:var(--tenue)}
+.graf{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:16px}
+.graf svg{width:100%;height:auto;display:block}
+.graf svg text{font-family:var(--f-mono);font-size:12px;fill:var(--tenue)}
+details{border:1.5px solid var(--raya);border-radius:12px;background:var(--hoja)}
+details summary{cursor:pointer;padding:12px 18px;font-weight:700;color:var(--violeta)}
+.tabla-w{overflow-x:auto;padding:0 18px 18px}
+.tabla{border-collapse:collapse;font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:.8em}
+.tabla th,.tabla td{border:1px solid var(--raya);padding:4px 12px;text-align:center}
+.tabla th{color:var(--tinta)}
+input.n{width:5.5em;font:500 1em var(--f-mono);text-align:center;color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:6px}
+.fila{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fila button,.mandar{font:700 .85em var(--f-cuerpo);background:var(--violeta);color:var(--hoja);border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+.res{font-weight:700;color:var(--tinta)}
+.res.ok{color:var(--verde)} .res.mal{color:var(--rojo)}
+textarea{width:100%;font:500 .9em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:10px;padding:14px;resize:vertical}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vs>div{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.vs b{font-family:var(--f-titulo);font-size:1.2em}
+.vs .libre b{color:var(--verde)} .vs .priv b{color:var(--rojo)}
+.vs ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+@media (max-width:760px){.vs{grid-template-columns:1fr}}
+.caso{border-top:2px solid var(--raya);padding-top:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;align-items:start}
+.caso .ic{font-family:var(--f-titulo);font-weight:800;font-size:1.6em;line-height:1.1;color:var(--inf)}
+.caso .cuerpo{display:flex;flex-direction:column;gap:16px;min-width:0}
+.caso.tapado h3{color:transparent;background:var(--raya);border-radius:6px;user-select:none}
+.destapar{align-self:flex-start;font:700 .8em var(--f-cuerpo);border-radius:999px;padding:10px 22px;cursor:pointer;background:var(--violeta);color:var(--hoja);border:0}
+@media (prefers-reduced-motion:no-preference){.caso:not(.tapado) h3{animation:ap .35s ease-out}@keyframes ap{from{opacity:0;transform:translateY(6px)}}}
+.fuente{font-size:.78em;color:var(--tenue)}
+.fuente a{color:var(--violeta)}
+.entrega{border:2px solid var(--violeta);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--hoja)}
+.quien{max-width:1100px;margin:12px auto 0;padding:0 20px;font-size:.8em;color:var(--tenue);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quien b{color:var(--tinta)}
+.quien input{font:inherit;color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:8px 10px;min-width:0}
+.quien button{font:700 1em var(--f-cuerpo);background:var(--violeta);color:var(--hoja);border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr);gap:12px;align-items:center;margin-top:28px}
+.paso-i{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;height:100%}
+.simb{width:64px;height:48px}
+.nums{display:flex;flex-direction:column;justify-content:center;font:500 11px/1.15 var(--f-mono);color:var(--violeta)}
+.nums span:nth-child(2){padding-left:10px}.nums span:nth-child(3){padding-left:4px}.nums span:nth-child(4){padding-left:14px;color:var(--tenue)}
+.flecha{width:40px;height:24px}
+@media (max-width:760px){.intro{grid-template-columns:1fr;justify-items:center}.paso-i{width:100%}.flecha{transform:rotate(90deg)}}
+.ejtabla{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.ejtabla .tabla{font-size:.9em}
+.ejtabla .tabla td:last-child{color:var(--violeta);font-weight:500}
+.codigo{background:#1E1934;color:#EDE8FA;border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:.8em;line-height:1.6}
+.codigo pre{margin:0}
+.codigo .c{color:#9E93C4}
+.opc-cod code{background:none;padding:0;color:inherit;font-size:1em}
+input.n.largo{width:12em}
+.preg h3{margin-bottom:2px}
+.armado{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--f-mono);margin:10px 0}
+.armado span{background:var(--hoja);border:1.5px solid var(--violeta);border-radius:6px;padding:4px 10px;color:var(--tinta)}
+.exp p{margin:0}
+.hueco{display:inline-block;background:var(--inf-w);border:1.5px dashed var(--inf);border-radius:5px;padding:0 .4em;color:var(--inf);font-family:var(--f-mono);font-weight:500}
+.codigo .hueco{background:rgba(232,139,203,.18);color:#F2B8DD;border-color:#E88BCB}
+
+select.sel{font:600 1em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:10px;padding:10px 12px;max-width:100%}
+input.py{width:100%;font:500 .85em var(--f-mono);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:10px 12px}
+.abrir{display:inline-block;font:700 .9em var(--f-cuerpo);background:var(--violeta);color:var(--hoja);border-radius:999px;padding:12px 24px;text-decoration:none;align-self:flex-start}
+.lic{border-collapse:collapse;font-size:.85em}
+.lic th,.lic td{border:1px solid var(--raya);padding:8px 12px;text-align:left;vertical-align:top}
+.lic td:first-child{font-family:var(--f-mono);color:var(--tinta);white-space:nowrap}
+.lic .si{color:var(--verde);font-weight:700}.lic .no{color:var(--rojo);font-weight:700}
+.apuesta{background:var(--inf-w);border-radius:10px;padding:12px 16px;color:var(--tinta);font-weight:600}
+.consulta{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--raya);padding-top:22px}
+.consulta .q{font-weight:700;color:var(--tinta)}
+.paso-c{font-size:.9em;color:var(--tenue)}
+
+.caja-h{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.herr{background:var(--hoja);border:1px solid var(--raya);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.herr b{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.08em}
+.herr small{color:var(--tenue);font-size:.82em;line-height:1.4}
+.herr .tipo{font-family:var(--f-mono);font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:var(--inf)}
+.campo{display:flex;flex-direction:column;gap:10px}
+.campo .q{font-weight:700;color:var(--tinta)}
+input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:10px;padding:10px 12px}
+.diag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dcaja{background:var(--hoja);border:2px solid var(--raya);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative}
+.dcaja h3{font-size:1.1em}
+.dcaja:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:18px;font-family:var(--f-titulo);font-weight:800;color:var(--inf)}
+@media (max-width:860px){.diag{grid-template-columns:1fr 1fr}.dcaja::after{display:none}}
+@media (max-width:520px){.diag{grid-template-columns:1fr}}
+.etapa{font-family:var(--f-titulo);font-weight:800;color:var(--violeta);font-size:clamp(30px,4vw,48px);line-height:1;margin:0;border-top:3px solid var(--violeta);padding-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:700 .72em var(--f-cuerpo);border-radius:999px;padding:7px 12px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+.chips button[aria-pressed="true"]{background:var(--violeta);color:var(--hoja)}
+.regla{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700;color:var(--tinta)}
+.regla select,.regla input{font:600 .9em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:8px 10px}
+.regla input{width:6em}
+.colrow{display:grid;grid-template-columns:minmax(0,1fr) 10em 6em 2.4em;gap:8px;align-items:center}
+.colrow select,.colrow input{font:500 .9em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:8px}
+.colrow label{font-size:.8em;display:flex;gap:4px;align-items:center}
+.colrow .x{background:none;border:0;color:var(--rojo);font-size:1.2em;cursor:pointer}
+.mas{align-self:flex-start;font:700 .8em var(--f-cuerpo);border-radius:999px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+.solo-tarea{display:none} body.tarea .solo-tarea{display:block} body.tarea .solo-clase{display:none}
+.como{background:var(--hoja);border:1.5px dashed var(--violeta);border-radius:12px;padding:14px 18px;font-size:.9em}
+.como ol{margin:6px 0 0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.saberes{display:flex;flex-direction:column;gap:14px}
+.sab{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 24px;border-top:1px solid var(--raya);padding-top:14px}
+.sab b{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.05em}
+.sab ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92em}
+.sab .donde{color:var(--tenue)}
+@media (max-width:760px){.sab{grid-template-columns:1fr}}
+.crit{border-collapse:collapse;font-size:.88em;width:100%}
+.crit th,.crit td{border:1px solid var(--raya);padding:10px 12px;text-align:left;vertical-align:top}
+.crit th{color:var(--tinta);font-family:var(--f-titulo);font-weight:600}
+
+#todo{display:flex;flex-direction:column;gap:clamp(48px,7vw,88px)}
+.regla button{font:700 .85em var(--f-cuerpo);background:var(--violeta);color:var(--hoja);border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+.pista-b{align-self:flex-start;font:700 .75em var(--f-cuerpo);border-radius:999px;padding:6px 14px;cursor:pointer;border:1.5px dashed var(--violeta);background:transparent;color:var(--violeta)}
+.estados svg{width:100%;max-width:720px;height:auto;display:block;background:var(--hoja);border:1px solid var(--raya);border-radius:14px}
+.estados text{font-family:var(--f-cuerpo);fill:var(--tinta)}
+.molde{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px 16px;align-items:center}
+.molde b{color:var(--tinta)}
+@media (max-width:700px){.molde{grid-template-columns:1fr}}
+.variante{display:flex;gap:10px;flex-wrap:wrap}
+.variante button{font:700 .95em var(--f-cuerpo);border-radius:14px;padding:16px 22px;cursor:pointer;border:2px solid var(--violeta);background:var(--hoja);color:var(--violeta);text-align:left}
+.variante button[aria-pressed="true"]{background:var(--violeta);color:var(--hoja)}
+.variante small{display:block;font-weight:500;font-size:.8em;margin-top:4px}
+</style>
+</head>
+<body>
+<a href="./" style="display:inline-block;margin:16px 20px 0;font:600 15px Manrope,system-ui,sans-serif;color:var(--violeta);text-decoration:none">← Volver a Tecnologías para el territorio</a>
+<div id="quien" class="quien"></div>
+<main>
+  <header>
+    <div class="rot">4to · la prueba con datos reales</div>
+    <h1>¿Tu sistema avisaría bien?</h1>
+    <p class="bajada">Una cooperativa de productores de la Villa vio el proyecto de tu equipo y lo quiere usar. Antes de confiar en él, te piden una prueba: <b>demostrar con datos reales de Villa La Angostura</b> que tu sistema avisaría cuando hace falta, y no cuando no. Los datos son de Open-Meteo, hora por hora.</p>
+  </header>
+
+  <div class="solo-tarea entrega" style="gap:8px"><p style="font-weight:700;color:var(--tinta)">Tarea</p><p>Cada consulta trae los pasos para armarla en Explorando datos. Cuando la página marca ✓, está bien. Explicá cada una con tus palabras y al final tocá <b>Mandar</b>.</p></div>
+
+  <section class="parte" aria-labelledby="t0">
+    <div class="num">Tu proyecto</div>
+    <h2 id="t0">¿Qué sistema pone a prueba tu equipo?</h2>
+    <div class="variante" id="variante">
+      <button type="button" data-v="helada" aria-pressed="false">Alerta de helada<small>Avisa cuando la temperatura baja mucho</small></button>
+      <button type="button" data-v="riego" aria-pressed="false">Riego<small>Avisa cuando la tierra está seca</small></button>
+    </div>
+  </section>
+
+  <div id="todo" hidden>
+  <h2 class="etapa">Etapa 1 · La prueba</h2>
+  <section class="parte" aria-labelledby="t1">
+    <div class="num">Prueba · 1</div>
+    <h2 id="t1">Los datos</h2>
+    <p>Abrí <b>Explorando datos</b>: ya tiene cargadas las mediciones de <span class="mesTxt"></span>, una fila por hora. En la pantalla de tipos, fijate qué columna es la que mide tu sistema, y dejá <code>fecha</code> y <code>hora</code> como texto.</p>
+    <a class="abrir" id="abrir" href="#" target="_blank" rel="noopener">Abrir Explorando datos →</a>
+  </section>
+  <section class="parte" aria-labelledby="t2">
+    <div class="num">Prueba · 2</div>
+    <h2 id="t2">Tres consultas</h2>
+    <p>En cada una, primero predecí; después armala, anotá el resultado y la línea de Python, y explicá qué hizo. La pista está, pero probá antes sin ella.</p>
+    <div class="consulta" data-i="0">
+      <p class="q cq"></p>
+      <div class="campo"><p class="nota">Antes de armarla: ¿cuánto te imaginás que da?</p><input class="t pred" placeholder="Tu predicción"></div>
+      <button type="button" class="pista-b solo-clase">Pista</button><p class="paso-c pista" hidden></p>
+      <div class="como solo-tarea"></div>
+      <div class="fila"><input class="t n" style="max-width:10em" aria-label="Resultado"><button type="button" class="rev">Revisar</button><span class="res"></span></div>
+      <input class="py" placeholder="La línea de Python que lo calcula" aria-label="Línea de Python">
+      <input class="t expl" placeholder="Explicá con tus palabras qué filas quedaron y qué hizo con ellas" aria-label="Explicación">
+    </div>
+    <div class="consulta" data-i="1">
+      <p class="q cq"></p>
+      <div class="campo"><p class="nota">Antes de armarla: ¿cuánto te imaginás que da?</p><input class="t pred" placeholder="Tu predicción"></div>
+      <button type="button" class="pista-b solo-clase">Pista</button><p class="paso-c pista" hidden></p>
+      <div class="como solo-tarea"></div>
+      <div class="fila"><input class="t n" style="max-width:10em" aria-label="Resultado"><button type="button" class="rev">Revisar</button><span class="res"></span></div>
+      <input class="py" placeholder="La línea de Python que lo calcula" aria-label="Línea de Python">
+      <input class="t expl" placeholder="Explicá con tus palabras qué filas quedaron y qué hizo con ellas" aria-label="Explicación">
+    </div>
+    <div class="consulta" data-i="2">
+      <p class="q cq"></p>
+      <div class="campo"><p class="nota">Antes de armarla: ¿cuánto te imaginás que da?</p><input class="t pred" placeholder="Tu predicción"></div>
+      <button type="button" class="pista-b solo-clase">Pista</button><p class="paso-c pista" hidden></p>
+      <div class="como solo-tarea"></div>
+      <div class="fila"><input class="t n" style="max-width:10em" aria-label="Resultado"><button type="button" class="rev">Revisar</button><span class="res"></span></div>
+      <input class="py" placeholder="La línea de Python que lo calcula" aria-label="Línea de Python">
+      <input class="t expl" placeholder="Explicá con tus palabras qué filas quedaron y qué hizo con ellas" aria-label="Explicación">
+    </div>
+  </section>
+  <section class="parte" aria-labelledby="t3">
+    <div class="num">Prueba · 3</div>
+    <h2 id="t3">El umbral</h2>
+    <p>Tu sistema avisa cuando <span class="varTxt"></span> pasa un número: el <b>umbral</b>. Elegí uno y contá en Explorando cuántas horas habría avisado en <span class="mesTxt"></span>.</p>
+    <div class="regla">Umbral: <select id="umbral"></select> <span class="uniTxt"></span> · habría avisado <input id="u-horas" type="number" style="width:6em"> horas <button type="button" class="rev" id="u-rev">Revisar</button><span class="res" id="u-res"></span></div>
+    <div class="campo"><p class="q">Con <span class="baseTxt"></span> hubo <span class="realesTxt"></span> horas. Con tu umbral, ¿avisa de más o de menos? ¿Te conviene? ¿Por qué?</p><textarea id="u-arg" rows="3" placeholder="Usá los números que encontraste."></textarea></div>
+  </section>
+
+  <h2 class="etapa">Etapa 2 · Tu sistema es un agente</h2>
+  <section class="parte" aria-labelledby="t4">
+    <div class="num">Agente · 1</div>
+    <h2 id="t4">Percibe, decide, actúa</h2>
+    <div class="campo"><p class="q">¿Qué ambiente percibe tu sistema, y con qué sensor?</p><input class="t" id="a-amb" placeholder="El ambiente y el sensor."></div>
+    <div class="campo"><p class="q">¿Qué hace cuando decide avisar? ¿Qué muestra tu página web?</p><input class="t" id="a-act" placeholder="El actuador: lo que cambia en el mundo o en la pantalla."></div>
+  </section>
+  <section class="parte" aria-labelledby="t5">
+    <div class="num">Agente · 2</div>
+    <h2 id="t5">Los estados</h2>
+    <p>Tu sistema siempre está en uno de dos estados. Escribí qué lo hace pasar de uno al otro.</p>
+    <div class="molde"><b id="idaTxt"></b><input class="t" id="e-ida"><b id="vueltaTxt"></b><input class="t" id="e-vuelta"></div>
+    <div class="estados"><svg viewBox="0 0 720 240" role="img" aria-label="Diagrama de estados"><defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--violeta)"/></marker></defs>
+      <circle cx="150" cy="120" r="70" fill="none" stroke="var(--violeta)" stroke-width="3"/><circle cx="570" cy="120" r="70" fill="none" stroke="var(--inf)" stroke-width="3"/>
+      <text id="s1" x="150" y="127" text-anchor="middle" font-size="22" font-weight="700"></text><text id="s2" x="570" y="127" text-anchor="middle" font-size="22" font-weight="700"></text>
+      <path d="M215 90 Q360 20 505 90" fill="none" stroke="var(--violeta)" stroke-width="2.5" marker-end="url(#fl)"/><path d="M505 150 Q360 220 215 150" fill="none" stroke="var(--violeta)" stroke-width="2.5" marker-end="url(#fl)"/>
+      <text id="tida" x="360" y="40" text-anchor="middle" font-size="15"></text><text id="tvuelta" x="360" y="225" text-anchor="middle" font-size="15"></text></svg></div>
+    <div class="campo"><p class="q">Una madrugada el número sube y baja justo alrededor de tu umbral: un poco arriba, un poco abajo, arriba, abajo… ¿Qué le pasa a tu sistema? ¿Cómo lo arreglarías con los dos estados?</p><textarea id="e-hist" rows="3" placeholder="Pensá qué ve la cooperativa en la página."></textarea></div>
+  </section>
+  <section class="parte" aria-labelledby="t6">
+    <div class="num">Agente · 3</div>
+    <h2 id="t6">¿Lo dejamos decidir solo?</h2>
+    <div class="campo"><p class="q">La cooperativa quiere que, además de avisar, tu sistema prenda solo <span id="accTxt"></span> a las 3 de la mañana, sin preguntarle a nadie. ¿Lo dejarías decidir solo? ¿Qué pasa si se equivoca, y quién se hace cargo?</p><textarea id="g-etica" rows="3"></textarea></div>
+  </section>
+
+  <section class="entrega" aria-labelledby="t7">
+    <div class="num" style="font-family:var(--f-mono);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)">Para entregar y defender</div>
+    <h2 id="t7">Lo que le contás a la cooperativa</h2>
+    <div class="molde">
+      <b>Encontramos que…</b><input class="t" id="m1">
+      <b>Lo sabemos porque…</b><input class="t" id="m2" placeholder="Un número de tus consultas.">
+      <b>Todavía no sabemos…</b><input class="t" id="m3">
+    </div>
+    <div class="fila"><button type="button" class="mandar" id="mandar">Mandar</button><span class="res" id="mandarr"></span></div>
+  </section>
+  </div>
+
+  <section class="parte" aria-labelledby="tsab">
+    <div class="num">Saberes</div>
+    <h2 id="tsab">Saberes recorridos y evaluados</h2>
+    <div class="saberes">
+      <div class="sab"><b>Datos y consultas</b><div><ul><li>Filtrar, contar, valores sin repetir y la que más aparece, sobre datos reales.</li><li>Leer y explicar la línea de Python de cada consulta.</li><li>Predecir antes de calcular y comparar.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Prueba 1, 2 y 3</p></div></div>
+      <div class="sab"><b>Agentes</b><div><ul><li>Ambiente, sensores y actuadores de un sistema que decide.</li><li>Decidir con datos: elegir un umbral sabiendo cuántas veces falla.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Prueba 3 · Agente 1</p></div></div>
+      <div class="sab"><b>Autómatas y diagramas de estados</b><div><ul><li>Los estados de un sistema y lo que lo hace pasar de uno al otro.</li><li>Por qué conviene volver con otro número (histéresis).</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Agente 2</p></div></div>
+      <div class="sab"><b>Ética de la decisión automatizada</b><div><ul><li>Qué dejamos decidir solo a un sistema y quién se hace cargo si falla.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Agente 3</p></div></div>
+      <div class="sab"><b>Datos abiertos</b><div><ul><li>Datos de Open-Meteo con licencia CC BY: quién los produce y por qué podemos usarlos.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Prueba 1</p></div></div>
+    </div>
+    <h3 style="margin-top:12px">Cómo se evalúa</h3>
+    <table class="crit"><tr><th>Criterio</th><th>Qué se mira</th></tr>
+      <tr><td><b>Conecta la herramienta con el problema real</b></td><td>Usa las consultas para responder si su sistema le sirve a la cooperativa.</td></tr>
+      <tr><td><b>Explica sus decisiones a alguien que no sabe</b></td><td>Explica cada consulta, el umbral y los estados con palabras claras.</td></tr>
+      <tr><td><b>Muestra proceso</b></td><td>Predice, compara con el resultado y corrige.</td></tr>
+      <tr><td><b>Argumenta con datos</b></td><td>Defiende el umbral y lo que le cuenta a la cooperativa con números de sus consultas.</td></tr>
+      <tr><td><b>Autonomía</b></td><td>Arma las consultas por su cuenta, usando la pista sólo si hace falta.</td></tr>
+    </table>
+  </section>
+</main>
+
+<script>
+const V={"helada": {"nombre": "Alerta de helada", "hash": "vla-julio", "mes": "julio", "var": "temperatura", "unidad": "°C", "umbrales": [0, 1, 2, 3], "c": [{"k": "h", "q": "¿Cuántas horas estuvo bajo cero en julio?", "ok": [140], "pista": "Un filtro sobre <code>temperatura</code> con <code>&lt;</code> y el 0. Después, contar filas."}, {"k": "d", "q": "¿Cuántos días distintos heló?", "ok": [13], "pista": "El mismo filtro, y la operación «Lista sin repetir» sobre <code>fecha</code>."}, {"k": "hr", "q": "¿A qué hora hiela más seguido?", "ok": ["05", "06", "5", "6"], "tipo": "txt", "pista": "El mismo filtro, y «La que más aparece» sobre <code>hora</code>. Escribí la hora, por ejemplo 23."}], "horas": {"0": 140, "1": 176, "2": 225, "3": 345}, "reales": 140, "est": ["Normal", "Alerta"], "ida": "Pasa a Alerta cuando…", "vuelta": "Vuelve a Normal cuando…", "ph": "la temperatura baja de…", "pv": "la temperatura sube de…"}, "riego": {"nombre": "Riego", "hash": "vla-primavera", "mes": "octubre y noviembre", "var": "humedad_suelo", "unidad": "%", "umbrales": [28, 30, 32, 35], "c": [{"k": "h", "q": "¿Cuántas horas estuvo la tierra por debajo de 30 % de humedad?", "ok": [105], "pista": "Un filtro sobre <code>humedad_suelo</code> con <code>&lt;</code> y el 30. Después, contar filas."}, {"k": "d", "q": "¿En cuántos días distintos pasó?", "ok": [7], "pista": "El mismo filtro, y la operación «Lista sin repetir» sobre <code>fecha</code>."}, {"k": "hr", "q": "¿A qué hora está más seca más seguido?", "ok": ["03", "04", "05", "3", "4", "5"], "tipo": "txt", "pista": "El mismo filtro, y «La que más aparece» sobre <code>hora</code>. Escribí la hora, por ejemplo 23."}], "horas": {"28": 20, "30": 105, "32": 181, "35": 331}, "reales": 105, "est": ["Húmeda", "Seca"], "ida": "Pasa a Seca cuando…", "vuelta": "Vuelve a Húmeda cuando…", "ph": "la humedad baja de…", "pv": "la humedad sube de…"}};
+const URL_BUZON='https://script.google.com/macros/s/AKfycbzLxvvU5Nw5Zx1yKyeb9z7WB1b2AQD8x7FcPpFznLSr3K8kImnVx4dNrX1Z0WntVigUjg/exec';
+const K_SES='pps.sesion.v1', K_DAT='pps.datos.v1', K_BORR='pps.prueba4to.v1';
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const TAREA=location.hash==='#tarea'; if(TAREA)document.body.classList.add('tarea');
+let SES=LS.get(K_SES,null); if(SES&&SES.fecha!==hoyISO()) SES={...SES,fecha:hoyISO()};
+const T0=Date.now(), R={}, PISTAS={};
+const anotar=(k,v)=>{ if(!(k in R)) R[k]=v; };
+let VAR=null;
+function pintarQuien(){
+  const q=$('quien');
+  if(SES){ q.innerHTML=`Estás como <b>${esc(SES.nombre)}</b> · <button type="button" id="otro">No soy yo</button>`; $('otro').onclick=()=>{SES=null;pintarQuien()}; return; }
+  q.innerHTML=`<label for="qnom">Escribí tu nombre y apellido:</label><input id="qnom" autocomplete="name"><button type="button" id="qok">Listo</button>`;
+  $('qok').addEventListener('click',()=>{const n=$('qnom').value.trim().replace(/\s+/g,' '); if(n.length<3)return; SES={nombre:n,anio:'4to',fecha:hoyISO()}; LS.set(K_SES,SES); pintarQuien();});
+}
+pintarQuien();
+const COMO='<b>Cómo se hace en Explorando:</b> abrí los datos, confirmá los tipos (fecha y hora como texto), escribí la pregunta grande y tu nombre, y tocá «Empezar a construir consultas». Después: ';
+function elegir(v){
+  VAR=v; const d=V[v];
+  document.querySelectorAll('#variante button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'));
+  $('todo').hidden=false;
+  document.querySelectorAll('.mesTxt').forEach(e=>e.textContent=d.mes);
+  document.querySelectorAll('.varTxt').forEach(e=>e.textContent=v==='helada'?'la temperatura':'la humedad de la tierra');
+  document.querySelectorAll('.uniTxt').forEach(e=>e.textContent=d.unidad);
+  document.querySelectorAll('.realesTxt').forEach(e=>e.textContent=d.reales);
+  document.querySelectorAll('.baseTxt').forEach(e=>e.textContent=v==='helada'?'0 °C':'30 % de humedad');
+  $('abrir').href='https://ysyry.github.io/explorando-datos-edu/#'+d.hash;
+  document.querySelectorAll('.consulta').forEach((c,i)=>{const x=d.c[i]; c.querySelector('.cq').textContent=(i+1)+'. '+x.q; c.querySelector('.pista').innerHTML=x.pista; c.querySelector('.como').innerHTML=COMO+x.pista;});
+  $('umbral').innerHTML=d.umbrales.map(u=>`<option>${u}</option>`).join('');
+  $('idaTxt').textContent=d.ida; $('vueltaTxt').textContent=d.vuelta; $('e-ida').placeholder=d.ph; $('e-vuelta').placeholder=d.pv;
+  $('s1').textContent=d.est[0]; $('s2').textContent=d.est[1];
+  $('accTxt').textContent=v==='helada'?'una estufa en el invernadero':'el riego';
+  diagrama(); guardar();
+}
+document.querySelectorAll('#variante button').forEach(b=>b.addEventListener('click',()=>elegir(b.dataset.v)));
+function diagrama(){const cort=s=>s.length>48?s.slice(0,46)+'…':s; $('tida').textContent=cort($('e-ida').value.trim()); $('tvuelta').textContent=cort($('e-vuelta').value.trim());}
+['e-ida','e-vuelta'].forEach(id=>$(id).addEventListener('input',diagrama));
+document.querySelectorAll('.consulta').forEach((c,i)=>{
+  c.querySelector('.pista-b').addEventListener('click',()=>{c.querySelector('.pista').hidden=false;PISTAS[i]=true;guardar()});
+  c.querySelector('.rev').addEventListener('click',()=>{
+    const x=V[VAR].c[i], v=c.querySelector('.n').value.trim(), res=c.querySelector('.res'); if(!v)return;
+    const bien=x.tipo==='txt'? x.ok.map(Number).includes(parseInt(v,10)) : x.ok.includes(+v.replace(',','.'));
+    anotar('c'+i,{ok:bien,txt:v});
+    const pred=c.querySelector('.pred').value.trim();
+    res.className='res '+(bien?'ok':'mal');
+    res.textContent=bien?('✓ Eso.'+(pred?' Habías predicho '+pred+'.':'')):'Mirá de nuevo el filtro y la operación.';
+    guardar();
+  });
+});
+$('u-rev').addEventListener('click',()=>{const d=V[VAR],u=+$('umbral').value,v=+$('u-horas').value,ok=d.horas[u];
+  const bien=v===ok; anotar('u'+u,{ok:bien,txt:u+' → '+v});
+  $('u-res').className='res '+(bien?'ok':'mal');
+  $('u-res').textContent=bien?`✓ ${ok} horas. ${ok>d.reales?'Son '+(ok-d.reales)+' más que con '+(VAR==='helada'?'0 °C':'30 %')+'.':ok<d.reales?'Son '+(d.reales-ok)+' menos.':''}`:'Revisá el número del filtro.';guardar();});
+const CAMPOS=['umbral','u-horas','u-arg','a-amb','a-act','e-ida','e-vuelta','e-hist','g-etica','m1','m2','m3'];
+function guardar(){LS.set(K_BORR,{VAR,R,PISTAS,cons:[...document.querySelectorAll('.consulta')].map(c=>[...c.querySelectorAll('input')].map(e=>e.value)),c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value]))});}
+(function(){const b=LS.get(K_BORR,null); if(!b||!b.VAR)return; elegir(b.VAR); Object.assign(R,b.R||{}); Object.assign(PISTAS,b.PISTAS||{});
+  (b.cons||[]).forEach((vs,i)=>{const c=document.querySelectorAll('.consulta')[i];if(c)[...c.querySelectorAll('input')].forEach((e,j)=>{if(vs[j]!=null)e.value=vs[j]})});
+  CAMPOS.forEach(id=>{if(b.c&&b.c[id]!=null)$(id).value=b.c[id]}); diagrama();})();
+document.querySelectorAll('main input, main select, main textarea').forEach(e=>{e.addEventListener('input',guardar);e.addEventListener('change',guardar)});
+function mandar(){
+  const MR=$('mandarr');
+  if(!SES){MR.className='res mal';MR.textContent='Escribí tu nombre arriba de todo.';const i=$('qnom');if(i){i.focus();i.scrollIntoView({block:'center'})}return;}
+  const ejs=[], ab=(c,txt)=>ejs.push({c,t:'texto',q:txt||'(vacío)',i:1,ok:!!txt,ok1:!!txt,p:0,s:!txt,sg:0});
+  const auto=(c,k,sinAyuda)=>{const x=R[k]; ejs.push({c,t:'auto',q:x?x.txt:'(no respondió)',i:1,ok:!!(x&&x.ok),ok1:!!(x&&x.ok)&&sinAyuda,p:sinAyuda?0:1,s:!x,sg:0});};
+  ab('Proyecto',VAR?V[VAR].nombre:'');
+  document.querySelectorAll('.consulta').forEach((c,i)=>{const [pred,n,py,ex]=[...c.querySelectorAll('input')].map(e=>e.value.trim());
+    ab('Consulta '+(i+1)+' · predicción',pred); auto('Consulta '+(i+1)+' · '+(VAR?V[VAR].c[i].q:''),'c'+i,!PISTAS[i]); ab('Consulta '+(i+1)+' · línea de Python',py); ab('Consulta '+(i+1)+' · su explicación',ex);});
+  const u=$('umbral').value; auto('Umbral '+u+' · horas que habría avisado','u'+u,true); ab('Umbral · su argumento',$('u-arg').value.trim());
+  ab('Agente · ambiente y sensor',$('a-amb').value.trim()); ab('Agente · actuador',$('a-act').value.trim());
+  ab('Estados · ida',$('e-ida').value.trim()); ab('Estados · vuelta',$('e-vuelta').value.trim()); ab('Estados · sube y baja (histéresis)',$('e-hist').value.trim());
+  ab('Ética · ¿lo dejamos decidir solo?',$('g-etica').value.trim());
+  ab('Encontramos que',$('m1').value.trim()); ab('Lo sabemos porque',$('m2').value.trim()); ab('Todavía no sabemos',$('m3').value.trim());
+  const autos=ejs.filter(x=>x.t==='auto'), seg=Math.max(1,Math.round((Date.now()-T0)/1000));
+  const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'4to',fecha:SES.fecha,ts:new Date().toISOString(),
+    sala:TAREA?'prueba-4to-tarea':'prueba-4to',salaNom:TAREA?'Tarea · ¿Tu sistema avisaría bien?':'¿Tu sistema avisaría bien?',modo:'practica',
+    total:autos.length,resueltos:autos.filter(x=>x.ok).length,sinAyuda:autos.filter(x=>x.ok1).length,pistas:Object.keys(PISTAS).length,salteadas:ejs.filter(x=>x.s).length,seg,ejs};
+  const d=LS.get(K_DAT,[]);(Array.isArray(d)?d:[]).push(t);LS.set(K_DAT,d);
+  MR.className='res';MR.textContent='Mandando…';
+  fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)})
+    .then(()=>{MR.className='res ok';MR.textContent='✓ Le llegó a la profe. Si cambiás algo, lo podés volver a mandar.'})
+    .catch(()=>{MR.className='res mal';MR.textContent='No se pudo mandar. ¿Hay internet? Probá de nuevo.'});
+}
+$('mandar').addEventListener('click',mandar);
+</script>
+</body>
+</html>
