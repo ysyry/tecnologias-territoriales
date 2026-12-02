@@ -162,6 +162,15 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 .colrow label{font-size:.8em;display:flex;gap:4px;align-items:center}
 .colrow .x{background:none;border:0;color:var(--rojo);font-size:1.2em;cursor:pointer}
 .mas{align-self:flex-start;font:700 .8em var(--f-cuerpo);border-radius:999px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+.saberes{display:flex;flex-direction:column;gap:14px}
+.sab{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 24px;border-top:1px solid var(--raya);padding-top:14px}
+.sab b{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.05em}
+.sab ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92em}
+.sab .donde{color:var(--tenue)}
+@media (max-width:760px){.sab{grid-template-columns:1fr}}
+.crit{border-collapse:collapse;font-size:.88em;width:100%}
+.crit th,.crit td{border:1px solid var(--raya);padding:10px 12px;text-align:left;vertical-align:top}
+.crit th{color:var(--tinta);font-family:var(--f-titulo);font-weight:600}
 </style>
 </head>
 <body>
@@ -321,6 +330,14 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
       <input class="t" id="nido" placeholder="Pensá quién podría usar esa ubicación."></div>
     <p class="nota">ArgentiNat, por ejemplo, esconde la ubicación exacta de las especies amenazadas.</p>
     <div class="fila"><button type="button" class="mandar" id="mandar">Mandar la investigación y el diseño</button><span class="res" id="mandarr"></span></div>
+  </section>
+
+  <section class="parte" aria-labelledby="tsab">
+    <div class="num">Saberes</div>
+    <h2 id="tsab">Saberes recorridos y evaluados</h2>
+    <div class="saberes"><div class="sab"><b>Programación</b><div><ul><li>Una regla con condición y umbral, escrita como <code>if</code>.</li><li>Dos lenguajes en el mismo proyecto: Python para consultar los datos y el lenguaje de la placa para decidir.</li><li>Pensar cuándo se equivoca la regla.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Investigación 3 · Sistema 3</p></div></div><div class="sab"><b>Bases de datos</b><div><ul><li>Dato, información y conocimiento: de la tabla a una conclusión.</li><li>Tabla, campos, registros y clave primaria.</li><li>Consultas: filtrar, contar, agrupar, la que más aparece.</li><li>Diseñar la tabla del propio sistema.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Investigación 2, 3 y 5 · Sistema 4</p></div></div><div class="sab"><b>Ingeniería de software</b><div><ul><li>Para quién es el sistema y qué problema resuelve.</li><li>Requerimientos: lo que el sistema tiene que hacer.</li><li>El diseño: el diagrama de lo que mide, decide, hace y guarda.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Sistema 1 y 2</p></div></div><div class="sab"><b>Arquitectura y electrónica</b><div><ul><li>Sensores y actuadores, y la placa que los une.</li><li>Dónde se guardan los datos: en la placa, en una tarjeta o en internet.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Sistema 2</p></div></div><div class="sab"><b>Inteligencia artificial</b><div><ul><li>Un sistema que percibe su ambiente, decide solo y actúa: un agente.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Sistema 2 y 3</p></div></div><div class="sab"><b>Seguridad</b><div><ul><li>Confidencialidad: qué información no se publica, como la ubicación de una especie amenazada.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Sistema 5</p></div></div><div class="sab"><b>Software libre</b><div><ul><li>Datos abiertos y ciencia ciudadana.</li><li>Licencias Creative Commons: qué permite cada una y qué consecuencias tiene.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Investigación 4 · Sistema 5</p></div></div></div>
+    <h3 style="margin-top:12px">Cómo se evalúa</h3>
+    <table class="crit"><tr><th>Criterio</th><th>Qué se mira</th></tr><tr><td><b>Resolución y entrega</b></td><td>Completar la investigación y el diseño, y mandarlos.</td></tr><tr><td><b>Presentación y desarrollo</b></td><td>Un sistema coherente: el problema, los requerimientos, el diagrama, la regla y la tabla tienen que ir juntos.</td></tr><tr><td><b>Lenguaje técnico</b></td><td>Nombrar con precisión: fila, columna, clave, consulta, sensor, umbral, requerimiento, licencia.</td></tr><tr><td><b>Consignas y autogestión</b></td><td>Armar las consultas, comprobar la hipótesis y tomar decisiones de diseño por cuenta propia.</td></tr><tr><td><b>Pensamiento crítico</b></td><td>Separar el dato de la conclusión, pensar cuándo falla la regla y decidir qué se publica y con qué licencia.</td></tr></table>
   </section>
 </main>
 <script>
