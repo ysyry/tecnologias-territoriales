@@ -206,10 +206,10 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 .tcomp th,.tcomp td{border:1px solid var(--raya);padding:6px 10px;text-align:center;font-family:var(--f-mono)}
 .tcomp th{color:var(--tinta)}
 .tcomp td.col{font-weight:700;color:#fff}
-.web-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.web-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;width:min(1600px,100vw - 48px);position:relative;left:50%;transform:translateX(-50%)}
 @media (max-width:900px){.web-edit{grid-template-columns:1fr}}
-#web-cod{width:100%;min-height:560px;font:500 .78em var(--f-mono);line-height:1.5;color:#EDE8FA;background:#1E1934;border:0;border-radius:12px;padding:16px;resize:vertical;tab-size:2;white-space:pre}
-#web-prev{width:100%;height:560px;background:#fff;border:1.5px solid var(--raya);border-radius:12px}
+#web-cod{width:100%;height:max(560px,75vh);font:500 .78em var(--f-mono);line-height:1.5;color:#EDE8FA;background:#1E1934;border:0;border-radius:12px;padding:16px;resize:vertical;tab-size:2;white-space:pre}
+#web-prev{width:100%;height:max(560px,75vh);background:#fff;border:1.5px solid var(--raya);border-radius:12px}
 .botones{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .botones button{font:700 .8em var(--f-cuerpo);border-radius:999px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
 .misiones{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -219,6 +219,8 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 .misiones li::before{content:"○";font-weight:800;color:var(--tenue);width:1.2em}
 .misiones li.ok{border-color:var(--verde)} .misiones li.ok::before{content:"✓";color:var(--verde)}
 .fuentes{font-size:.8em;color:var(--tenue)} .fuentes a{color:var(--violeta)}
+.ayuda{padding:12px 16px}.ayuda a{color:var(--violeta)}
+.ayuda h3{margin:14px 0 4px}.ayuda pre{background:var(--hoja);border:1px solid var(--raya);border-radius:10px;padding:10px;overflow-x:auto;font-family:var(--f-mono);font-size:.85em;margin:6px 0}
 </style>
 </head>
 <body>
@@ -349,6 +351,38 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <h2 id="t7">La página de la Municipalidad</h2>
     <p>Para cerrar, tu equipo le entrega a la Municipalidad lo que pidió: un <b>index.html</b> con HTML, CSS y JavaScript que cuenta lo que encontraron y dice el riesgo del día con <b>tus reglas</b>. Si llegaste hasta acá, empezala hoy; si no, la terminamos la próxima clase. Lo que escribas queda guardado en esta compu.</p>
     <div class="botones"><button type="button" id="web-empezar">Empezar con mi semáforo</button></div>
+    <details class="ayuda"><summary>Ayuda memoria: colores, letras y clases</summary>
+      <h3>Colores y letra de toda la página</h3>
+      <p>Se cambian en <code>:root</code>, al principio del <code>&lt;style&gt;</code>. Un color se puede escribir con su nombre en inglés (<code>teal</code>, <code>tomato</code>) o con su código (<code>#1f6f5c</code>).</p>
+      <pre>--fondo: #eef5f0;
+--principal: #1f6f5c;
+--fuente: Georgia, serif;</pre>
+      <p>Letras que ya están en la compu: <code>Georgia, serif</code> · <code>Verdana, sans-serif</code> · <code>"Courier New", monospace</code></p>
+      <h3>Una letra de Google Fonts</h3>
+      <p>La primera línea va arriba de todo dentro del <code>&lt;style&gt;</code>. La segunda reemplaza a <code>--fuente</code>.</p>
+      <pre>@import url("https://fonts.googleapis.com/css2?family=Nunito&amp;display=swap");
+
+--fuente: "Nunito", sans-serif;</pre>
+      <h3>Clases: un estilo para lo que elijas</h3>
+      <p>La clase se define en el <code>&lt;style&gt;</code>, con un punto adelante, y se usa en el HTML con <code>class</code>, sin el punto. <code>.tarjeta</code> ya es una.</p>
+      <pre>.destacado { background: #fff3b0; padding: 12px; border-left: 6px solid #e07b1f; }
+.centrado { text-align: center; }
+.grande { font-size: 1.5rem; font-weight: bold; }
+.redondo { border-radius: 30px; }
+.sombra { box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }</pre>
+      <pre>&lt;p class="destacado"&gt;No hagas fuego.&lt;/p&gt;
+&lt;section class="tarjeta centrado"&gt; ... &lt;/section&gt;</pre>
+      <h3>Para investigar y sumar</h3>
+      <ul>
+        <li><a href="https://htmlcolorcodes.com/es/" target="_blank" rel="noopener">HTML Color Codes</a>: elegir un color y copiar su código.</li>
+        <li><a href="https://coolors.co/" target="_blank" rel="noopener">Coolors</a>: combinaciones de colores (en inglés).</li>
+        <li><a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>: elegir una letra.</li>
+        <li><a href="https://developer.mozilla.org/es/docs/Web/CSS/Class_selectors" target="_blank" rel="noopener">MDN · clases</a></li>
+        <li><a href="https://developer.mozilla.org/es/docs/Web/CSS/font-family" target="_blank" rel="noopener">MDN · font-family</a></li>
+        <li><a href="https://developer.mozilla.org/es/docs/Web/CSS/:hover" target="_blank" rel="noopener">MDN · :hover</a></li>
+        <li><a href="https://developer.mozilla.org/es/docs/Web/CSS/animation" target="_blank" rel="noopener">MDN · animaciones</a></li>
+      </ul>
+    </details>
     <div class="web-edit">
       <div><textarea id="web-cod" spellcheck="false" aria-label="El código de tu página" placeholder="Tocá «Empezar con mi semáforo» y acá aparece el esqueleto de tu página."></textarea>
         <div class="botones"><button type="button" id="web-tabla">Sumar la tabla de los días peligrosos</button><button type="button" id="web-bajar">Bajar index.html</button></div></div>
@@ -485,7 +519,7 @@ function plantilla(){
     #cartel { margin-top: 16px; padding: 24px; border-radius: 14px; text-align: center; color: white; background: gray; }
     #cartel .nivel { font-size: 2rem; font-weight: bold; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: center; }
+    th, td { padding: 6px 3px; font-size: .85rem; border-bottom: 1px solid #ddd; text-align: center; }
     th { color: var(--principal); }
   </style>
 </head>
