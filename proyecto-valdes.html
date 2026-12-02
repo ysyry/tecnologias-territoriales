@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@500;700&family=DM+Mono:wght@400;500&display=swap">
 <style>
 [hidden]{display:none!important}
-/* 3ro, fortalecimiento (02/12/2026): cada uno diseña un sistema para Península Valdés con la caja de herramientas del año. El 9/12 se construye una parte. */
+/* 3ro, fortalecimiento (02/12/2026): un equipo de investigación para Península Valdés. Etapa 1: investigar con los datos de ArgentiNat (tabla, consultas, licencias). Etapa 2: diseñar el sistema con la caja de herramientas. */
 :root{
   --papel:#F3F1F7; --hoja:#FCFBFE; --raya:#DAD4E6;
   --tinta:#161226; --texto:#3B3350; --tenue:#5F5779;
@@ -150,6 +150,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 .dcaja:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:18px;font-family:var(--f-titulo);font-weight:800;color:var(--inf)}
 @media (max-width:860px){.diag{grid-template-columns:1fr 1fr}.dcaja::after{display:none}}
 @media (max-width:520px){.diag{grid-template-columns:1fr}}
+.etapa{font-family:var(--f-titulo);font-weight:800;color:var(--violeta);font-size:clamp(30px,4vw,48px);line-height:1;margin:0;border-top:3px solid var(--violeta);padding-top:22px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:700 .72em var(--f-cuerpo);border-radius:999px;padding:7px 12px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
 .chips button[aria-pressed="true"]{background:var(--violeta);color:var(--hoja)}
@@ -168,21 +169,106 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 <div id="quien" class="quien"></div>
 <main>
   <header>
-    <div class="rot">3ro · fortalecimiento · cada uno diseña el suyo</div>
+    <div class="rot">3ro · equipo de investigación · Península Valdés</div>
     <h1>Un sistema para Península Valdés</h1>
-    <p class="bajada">En noviembre fuimos a Madryn y vimos lo que pasa en la península: lobos marinos, elefantes marinos, guanacos, pingüinos, ballenas. Imaginemos que el área protegida nos pide ayuda: <b>quieren saber qué animales hay, dónde y cuándo</b>, sin molestarlos. Hoy cada uno diseña un sistema con todo lo que aprendimos este año. El 9 construimos una parte.</p>
+    <p class="bajada">El área protegida de Península Valdés convocó a nuestro equipo de investigación. Quieren saber <b>qué animales hay, dónde y cuándo</b>, sin molestarlos, y que les propongamos un sistema para registrarlos. Antes de proponer nada, el equipo tiene que entender qué se sabe hoy: mucha gente que pasó por la península, como nosotros en noviembre, subió fotos de los animales a <b>ArgentiNat</b>. Juntamos <b>5.042 de esas observaciones</b> en una tabla, desde 1980 hasta este año.</p>
   </header>
 
+  <h2 class="etapa">Etapa 1 · La investigación</h2>
+  <section class="parte" aria-labelledby="i1">
+    <div class="num">Investigación · 1</div>
+    <h2 id="i1">Tu especie y tu hipótesis</h2>
+    <p>Cada integrante del equipo investiga una especie. Elegí la tuya.</p>
+    <select class="sel" id="animal"><option value="">Elegí tu especie…</option><option>Aguilucho</option><option>Anémona joya</option><option>Ballena Franca Austral</option><option>Bandurrita esteparia</option><option>Borrego Doméstico</option><option>Calandria mora</option><option>Caminera estriada</option><option>Canastero coludo</option><option>Canastero patagónico</option><option>Cangrejo verde europeo</option><option>Cauquén común</option><option>Cernícalo americano</option><option>Charrán de Sandwich</option><option>Charrán Real</option><option>Chiguanco</option><option>Chimango</option><option>Chorlo cabezón</option><option>Chorlo de Doble Collar</option><option>Coludito cola negra</option><option>Cormorán de las rocas</option><option>Cormorán imperial</option><option>Corúa Neotropical</option><option>Cuis chico</option><option>Culebra jarillera</option><option>Diuca</option><option>Elefante Marino Del Sur</option><option>Erizo desnudo verde</option><option>esponja zapallo</option><option>Eudromia elegans patagonica</option><option>Gallinazo Cabeza Roja Tropical</option><option>Garza blanca</option><option>Garza Nocturna Corona Negra</option><option>Gaucho chico</option><option>Gaucho pardo</option><option>Gaviota cocinera</option><option>Gaviota gris</option><option>Gaviota Meridional</option><option>Gaviotín sudamericano</option><option>Golondrina negra</option><option>Golondrina tijereta</option><option>Gorrión Chingolo</option><option>Gorrión común</option><option>Guanaco</option><option>Halcón Peregrino</option><option>Jilguero austral</option><option>lagartija cabeza negra</option><option>Lagartija de Darwin</option><option>lagartija esbelta</option><option>Lama guanicoe guanicoe</option><option>Liebre europea</option><option>Liebre patagónica</option><option>Lobo marino de un pelo</option><option>Loica</option><option>Loro barranquero</option><option>Macá grande</option><option>Medusa boca de bandera</option><option>Mero de Patagonia</option><option>Monjita castaña</option><option>Orca</option><option>Ostrero Americano</option><option>Ostrero negro</option><option>Paloma antártica</option><option>Parabunodactis imperfecta</option><option>Pato Crestón</option><option>Peludo</option><option>Perdiz copetona</option><option>Petrel gigante</option><option>Petrel gigante oscuro</option><option>Pingüino de Magallanes</option><option>Sobrepuesto austral</option><option>Tecolote llanero</option><option>Yal</option><option>Yarará ñata</option><option>Zopilote aura</option><option>Zorrillo de espalda blanca de Patagonia</option><option>Zorro gris</option><option>Águila mora</option><option>Ñandú cordillerano</option></select>
+    <p>Antes de mirar los datos, escribí tu <b>hipótesis</b>: ¿en qué mes se registra más tu especie?</p>
+    <select class="sel" id="apuesta"><option value="">Elegí un mes…</option></select>
+    <p class="apuesta" id="apuestaTxt" hidden></p>
+  </section>
+
+  <section class="parte" aria-labelledby="i2">
+    <div class="num">Investigación · 2</div>
+    <h2 id="i2">La tabla</h2>
+    <p>El equipo trabaja con <b>Explorando datos</b>, que ya tiene cargada la tabla de la península. Cada <b>fila</b> es una observación: alguien vio un animal un día y lo registró. Las <b>columnas</b> son <code>id</code>, <code>especie</code>, <code>grupo</code>, <code>amenazada</code>, <code>fecha</code>, <code>anio</code>, <code>mes</code>, <code>calidad</code> y <code>licencia</code>.</p>
+    <a class="abrir" href="https://ysyry.github.io/explorando-datos-edu/#valdes" target="_blank" rel="noopener">Abrir Explorando datos con la tabla →</a>
+    <p class="nota">Lo primero que te pregunta es de qué tipo es cada columna. Pensalo antes de confirmar: hay columnas con números que no tiene sentido promediar.</p>
+    <div class="preg" data-p="id" data-ok="1">
+      <p class="q">¿Para qué está la columna <code>id</code>?</p>
+      <div class="opc"><button type="button">Es la cantidad de animales que vieron</button><button type="button">Identifica cada fila: no hay dos filas con el mismo id</button><button type="button">Es el número de la foto en el celular</button></div>
+      <p class="exp" hidden>Es la <b>clave</b> de la tabla. Si dos personas fotografían la misma ballena el mismo día, son dos filas distintas, con dos id distintos. Con el id podemos señalar una observación sin confundirla con otra.</p>
+    </div>
+    <div class="preg" data-p="mes" data-ok="1">
+      <p class="q">La columna <code>mes</code> tiene números del 1 al 12. ¿Qué tipo le ponés?</p>
+      <div class="opc"><button type="button">Número: así se puede promediar</button><button type="button">Texto: es una categoría, el promedio de los meses no dice nada</button></div>
+      <p class="exp" hidden>Si la ponés como texto, Explorando te deja <b>agrupar por mes</b> y contar cuántas observaciones hay en cada uno. Eso vas a necesitar en la parte 3. Lo mismo pasa con <code>anio</code> y con <code>id</code>.</p>
+    </div>
+  </section>
+
+  <section class="parte" aria-labelledby="i3">
+    <div class="num">Investigación · 3</div>
+    <h2 id="i3">Preguntarle a los datos</h2>
+    <p>Armá cada consulta en Explorando. Anotá la respuesta y la <b>línea de Python</b> que la calcula: así cualquiera del equipo puede repetir tu consulta.</p>
+    <div class="consulta" data-k="n">
+      <p class="q">1. ¿Cuántas veces se registró tu especie?</p>
+      <p class="paso-c">Un filtro: <code>especie</code> igual a tu especie. Después, contar.</p>
+      <div class="fila"><input class="n" type="number" min="0" aria-label="Cantidad"><button type="button">Revisar</button><span class="res"></span></div>
+      <input class="py" placeholder="La línea de Python que te dio la respuesta" aria-label="Línea de Python">
+    </div>
+    <div class="consulta" data-k="mes">
+      <p class="q">2. ¿En qué mes se registra más?</p>
+      <p class="paso-c">El mismo filtro, y agrupar por <code>mes</code>.</p>
+      <div class="fila"><select class="sel mes" aria-label="Mes"><option value="">Elegí el mes…</option></select><button type="button">Revisar</button><span class="res"></span></div>
+      <input class="py" placeholder="La línea de Python que te dio la respuesta" aria-label="Línea de Python">
+    </div>
+    <div class="consulta" data-k="ver">
+      <p class="q">3. ¿Cuántas de esas observaciones están verificadas?</p>
+      <p class="paso-c">«Verificada» quiere decir que otras personas miraron la foto y están de acuerdo con qué animal es. Sumá un filtro sobre <code>calidad</code>.</p>
+      <div class="fila"><input class="n" type="number" min="0" aria-label="Cantidad"><button type="button">Revisar</button><span class="res"></span></div>
+      <input class="py" placeholder="La línea de Python que te dio la respuesta" aria-label="Línea de Python">
+    </div>
+  </section>
+
+  <section class="parte" aria-labelledby="i4">
+    <div class="num">Investigación · 4</div>
+    <h2 id="i4">¿Qué fotos podemos usar?</h2>
+    <p>Una agencia de turismo que trabaja con el área protegida quiere armar un folleto para vender excursiones, con fotos de tu especie que están en ArgentiNat. Cada foto tiene una <b>licencia</b>: la eligió la persona que la sacó, y dice qué pueden hacer los demás con ella.</p>
+    <table class="lic">
+      <tr><th>licencia</th><th>Qué permite</th><th>¿Sirve para el folleto?</th></tr>
+      <tr><td>cc0</td><td>Cualquier uso, sin pedir nada.</td><td class="si">Sí</td></tr>
+      <tr><td>cc-by</td><td>Cualquier uso, nombrando a quien sacó la foto.</td><td class="si">Sí</td></tr>
+      <tr><td>cc-by-sa</td><td>Cualquier uso, nombrando a la persona y compartiendo con la misma licencia.</td><td class="si">Sí</td></tr>
+      <tr><td>cc-by-nc…</td><td>Sólo usos <b>sin fines comerciales</b> (<i>nc</i>).</td><td class="no">No: la agencia vende</td></tr>
+      <tr><td>todos los derechos reservados</td><td>Nada, salvo que la persona dé permiso.</td><td class="no">No</td></tr>
+    </table>
+    <div class="consulta" data-k="lib">
+      <p class="q">¿Cuántas observaciones de tu especie tienen una licencia que sirve para el folleto?</p>
+      <p class="paso-c">Filtrá por tu especie y agrupá por <code>licencia</code>. Sumá las tres que sirven.</p>
+      <div class="fila"><input class="n" type="number" min="0" aria-label="Cantidad"><button type="button">Revisar</button><span class="res"></span></div>
+    </div>
+  </section>
+
+  <section class="parte" aria-labelledby="i5">
+    <div class="num">Investigación · 5</div>
+    <h2 id="i5">Lo que concluye el equipo</h2>
+    <p>En casi todos los animales, el mes con más registros es <b>noviembre</b>.</p>
+    <div class="preg" data-p="nov" data-ok="1" style="border-top:0;padding-top:0">
+      <p class="q">¿Quiere decir que en noviembre hay más animales en la península?</p>
+      <div class="opc"><button type="button">Sí, los datos lo muestran</button><button type="button">No necesariamente: puede que en noviembre vaya más gente a sacar fotos</button></div>
+      <p class="exp" hidden>La tabla cuenta <b>fotos que subió la gente</b>, no animales. Si en noviembre viajan más turistas (y escuelas, como nosotros), hay más registros aunque haya la misma cantidad de animales. Un dato no es todavía una conclusión.</p>
+    </div>
+    <p class="q" style="font-weight:700;color:var(--tinta)">Un dato de tu especie y qué concluís vos. Esto le sirve al equipo para diseñar el sistema.</p>
+    <textarea id="conclu" rows="3" placeholder="Por ejemplo: «La ballena franca tiene casi todos sus registros entre agosto y noviembre. Concluyo que…»"></textarea>
+  </section>
+
+  <h2 class="etapa">Etapa 2 · El sistema</h2>
   <section class="parte" aria-labelledby="t0">
-    <div class="num">La caja de herramientas</div>
-    <h2 id="t0">Con qué contamos</h2>
-    <p>Todo esto lo usamos durante el año, salvo el sensor de movimiento y la cámara, que son nuevos. No hace falta usar todo: elegí lo que le sirva a tu sistema.</p>
-    <div class="caja-h"><div class="herr"><span class="tipo">Placa</span><b>Arduino</b><small>El cerebro del aparato: lee los sensores, decide con el programa y prende o mueve cosas.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Luz (fotorresistencia)</b><small>Da un número de 0 a 1023. Si algo la tapa, el número baja.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Humedad de la tierra</b><small>Un número que cambia según la tierra esté seca o mojada.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Temperatura</b><small>Mide los grados. Con un umbral sirve para avisar de una helada.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Movimiento (PIR)</b><small>Se activa cuando algo con calor se mueve cerca: una persona o un animal.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Cámara (ESP32-CAM)</b><small>Una placa con cámara que saca fotos y las guarda en una tarjeta. La vamos a probar el 9.</small></div><div class="herr"><span class="tipo">Actuador</span><b>LED</b><small>Una luz que se prende o titila para avisar.</small></div><div class="herr"><span class="tipo">Actuador</span><b>Buzzer</b><small>Hace un sonido.</small></div><div class="herr"><span class="tipo">Actuador</span><b>Servo</b><small>Un motor que gira hasta una posición: abre, cierra, señala.</small></div><div class="herr"><span class="tipo">Programa</span><b>if y umbral</b><small>«Si el número pasa de tanto, entonces…». La regla la decidimos nosotros.</small></div><div class="herr"><span class="tipo">Programa</span><b>Contador y variables</b><small>Guardar un número que va cambiando: cuántas veces pasó algo.</small></div><div class="herr"><span class="tipo">Datos</span><b>Tabla CSV</b><small>Filas y columnas. Cada fila, un registro; una columna clave que no se repite.</small></div><div class="herr"><span class="tipo">Datos</span><b>Explorando datos</b><small>Preguntarle a una tabla: filtrar, contar, agrupar, la que más. Con su línea de Python.</small></div><div class="herr"><span class="tipo">Datos</span><b>ArgentiNat</b><small>Ciencia ciudadana: cualquiera registra lo que ve. Ya miramos sus datos de la península.</small></div><div class="herr"><span class="tipo">Libre</span><b>Licencias</b><small>cc0, cc-by, cc-by-nc… Quién puede usar lo nuestro y para qué.</small></div></div>
-    <p class="nota">¿Querés ver qué dicen los datos antes de diseñar? <a href="madryn-datos.html" style="color:var(--violeta)">Lo que vimos en Madryn, en datos</a>.</p>
+    <div class="num">El laboratorio</div>
+    <h2 id="t0">Con qué cuenta el equipo</h2>
+    <p>Con lo que encontraste en los datos, ahora el equipo diseña el sistema que le va a proponer al área protegida. Esto es lo que hay en el laboratorio.</p>
+    <div class="caja-h"><div class="herr"><span class="tipo">Placa</span><b>Arduino</b><small>El cerebro del aparato: lee los sensores, decide con el programa y prende o mueve cosas.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Luz (fotorresistencia)</b><small>Da un número de 0 a 1023. Si algo la tapa, el número baja.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Humedad de la tierra</b><small>Un número que cambia según la tierra esté seca o mojada.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Temperatura</b><small>Mide los grados. Con un umbral sirve para avisar de una helada.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Movimiento (PIR)</b><small>Se activa cuando algo con calor se mueve cerca: una persona o un animal.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Cámara (ESP32-CAM)</b><small>Una placa con cámara que saca fotos y las guarda en una tarjeta.</small></div><div class="herr"><span class="tipo">Actuador</span><b>LED</b><small>Una luz que se prende o titila para avisar.</small></div><div class="herr"><span class="tipo">Actuador</span><b>Buzzer</b><small>Hace un sonido.</small></div><div class="herr"><span class="tipo">Actuador</span><b>Servo</b><small>Un motor que gira hasta una posición: abre, cierra, señala.</small></div><div class="herr"><span class="tipo">Programa</span><b>if y umbral</b><small>«Si el número pasa de tanto, entonces…». La regla la decidimos nosotros.</small></div><div class="herr"><span class="tipo">Programa</span><b>Contador y variables</b><small>Guardar un número que va cambiando: cuántas veces pasó algo.</small></div><div class="herr"><span class="tipo">Datos</span><b>Tabla CSV</b><small>Filas y columnas. Cada fila, un registro; una columna clave que no se repite.</small></div><div class="herr"><span class="tipo">Datos</span><b>Explorando datos</b><small>Preguntarle a una tabla: filtrar, contar, agrupar, la que más. Con su línea de Python.</small></div><div class="herr"><span class="tipo">Datos</span><b>ArgentiNat</b><small>Ciencia ciudadana: cualquiera registra lo que ve. De ahí salió la tabla de la investigación.</small></div><div class="herr"><span class="tipo">Libre</span><b>Licencias</b><small>cc0, cc-by, cc-by-nc… Quién puede usar lo nuestro y para qué.</small></div></div>
   </section>
 
   <section class="parte" aria-labelledby="t1">
-    <div class="num">Paso 1</div>
+    <div class="num">Sistema · 1</div>
     <h2 id="t1">Para quién y para qué</h2>
     <div class="campo"><p class="q">¿Quién lo va a usar?</p>
       <select class="sel" id="quienusa"><option value="">Elegí…</option><option>Guardaparques</option><option>Guías y turistas</option><option>Investigadores</option><option>Una escuela de Madryn</option><option>Otro</option></select></div>
@@ -193,9 +279,9 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
   </section>
 
   <section class="parte" aria-labelledby="t2">
-    <div class="num">Paso 2</div>
+    <div class="num">Sistema · 2</div>
     <h2 id="t2">El diagrama</h2>
-    <p>Tocá lo que usa tu sistema en cada parte. Es el mismo dibujo que hicimos con el aparato de la huerta: mide, decide, hace, y ahora también guarda.</p>
+    <p>Tocá lo que usa tu sistema en cada parte.</p>
     <div class="diag">
       <div class="dcaja"><h3>Mide</h3><div class="chips" id="c-mide"><button type="button" aria-pressed="false">Luz</button><button type="button" aria-pressed="false">Humedad de la tierra</button><button type="button" aria-pressed="false">Temperatura</button><button type="button" aria-pressed="false">Movimiento (PIR)</button><button type="button" aria-pressed="false">Cámara</button><button type="button" aria-pressed="false">Botón</button></div></div>
       <div class="dcaja"><h3>Decide</h3><p class="nota">La regla, en el paso 3.</p><p class="res" id="decide-txt" style="font-size:.9em"></p></div>
@@ -205,7 +291,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
   </section>
 
   <section class="parte" aria-labelledby="t3">
-    <div class="num">Paso 3</div>
+    <div class="num">Sistema · 3</div>
     <h2 id="t3">La regla</h2>
     <p>La decisión de tu aparato, con un umbral. El número lo elegís vos: después hay que probarlo.</p>
     <div class="regla">Si <select id="r-sensor"><option value="">el sensor…</option><option>Luz</option><option>Humedad de la tierra</option><option>Temperatura</option><option>Movimiento (PIR)</option><option>Cámara</option><option>Botón</option></select>
@@ -217,7 +303,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
   </section>
 
   <section class="parte" aria-labelledby="t4">
-    <div class="num">Paso 4</div>
+    <div class="num">Sistema · 4</div>
     <h2 id="t4">La tabla que guarda</h2>
     <p>Cada vez que tu sistema registra algo, escribe una <b>fila</b>. Elegí las <b>columnas</b>, su tipo, y marcá la <b>clave</b>: la columna que no se repite nunca.</p>
     <div id="cols" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -227,25 +313,28 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
   </section>
 
   <section class="entrega" aria-labelledby="t5">
-    <div class="num" style="font-family:var(--f-mono);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)">Paso 5 · Para entregar</div>
+    <div class="num" style="font-family:var(--f-mono);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)">Sistema · 5 · Para entregar</div>
     <h2 id="t5">Los datos, de quién y para quién</h2>
     <div class="campo"><p class="q">¿Con qué licencia compartís los datos de tu sistema?</p>
       <select class="sel" id="lic"><option value="">Elegí…</option><option>cc0 · cualquiera, para lo que quiera</option><option>cc-by · cualquiera, nombrándonos</option><option>cc-by-nc · cualquiera, pero sin vender</option><option>No los comparto</option></select></div>
     <div class="campo"><p class="q">Tu sistema saca una foto de un nido de una especie amenazada. ¿Publicás dónde está? ¿Por qué?</p>
       <input class="t" id="nido" placeholder="Pensá quién podría usar esa ubicación."></div>
     <p class="nota">ArgentiNat, por ejemplo, esconde la ubicación exacta de las especies amenazadas.</p>
-    <div class="fila"><button type="button" class="mandar" id="mandar">Mandar mi diseño a la profe</button><span class="res" id="mandarr"></span></div>
+    <div class="fila"><button type="button" class="mandar" id="mandar">Mandar la investigación y el diseño</button><span class="res" id="mandarr"></span></div>
   </section>
 </main>
-
 <script>
+const A={"Ostrero Americano": {"n": 70, "meses": [11], "porMes": [11, 4, 4, 0, 1, 0, 0, 5, 14, 8, 16, 7], "ver": 67, "libres": 17, "grupo": "ave", "amen": "no"}, "Gaucho pardo": {"n": 16, "meses": [11], "porMes": [2, 3, 0, 0, 0, 0, 0, 0, 2, 0, 7, 2], "ver": 16, "libres": 2, "grupo": "ave", "amen": "no"}, "Perdiz copetona": {"n": 108, "meses": [11], "porMes": [21, 10, 7, 5, 1, 0, 0, 6, 7, 14, 23, 14], "ver": 104, "libres": 19, "grupo": "ave", "amen": "no"}, "Liebre patagónica": {"n": 128, "meses": [11], "porMes": [17, 11, 14, 2, 1, 1, 1, 13, 11, 19, 27, 11], "ver": 126, "libres": 26, "grupo": "mamífero", "amen": "sí"}, "Lagartija de Darwin": {"n": 21, "meses": [11], "porMes": [1, 1, 3, 1, 0, 0, 0, 0, 0, 6, 8, 1], "ver": 13, "libres": 4, "grupo": "reptil", "amen": "no"}, "Elefante Marino Del Sur": {"n": 205, "meses": [1], "porMes": [51, 17, 12, 3, 2, 1, 1, 13, 25, 25, 38, 17], "ver": 203, "libres": 44, "grupo": "mamífero", "amen": "no"}, "Lobo marino de un pelo": {"n": 327, "meses": [1], "porMes": [79, 41, 12, 11, 6, 3, 7, 39, 31, 27, 38, 33], "ver": 320, "libres": 56, "grupo": "mamífero", "amen": "no"}, "Cuis chico": {"n": 72, "meses": [11], "porMes": [14, 12, 9, 4, 0, 1, 0, 2, 2, 2, 18, 8], "ver": 61, "libres": 13, "grupo": "mamífero", "amen": "no"}, "Orca": {"n": 51, "meses": [3], "porMes": [0, 5, 15, 9, 1, 0, 1, 1, 2, 6, 11, 0], "ver": 50, "libres": 14, "grupo": "mamífero", "amen": "no"}, "Zopilote aura": {"n": 54, "meses": [1], "porMes": [11, 5, 7, 6, 0, 0, 1, 0, 5, 8, 10, 1], "ver": 53, "libres": 15, "grupo": "ave", "amen": "no"}, "Ballena Franca Austral": {"n": 91, "meses": [11], "porMes": [1, 0, 2, 0, 1, 0, 0, 14, 19, 15, 38, 1], "ver": 89, "libres": 9, "grupo": "mamífero", "amen": "no"}, "Ñandú cordillerano": {"n": 90, "meses": [1, 11], "porMes": [17, 4, 10, 6, 1, 0, 4, 7, 5, 11, 17, 8], "ver": 88, "libres": 16, "grupo": "ave", "amen": "sí"}, "Zorro gris": {"n": 42, "meses": [11], "porMes": [5, 5, 5, 2, 1, 0, 3, 0, 2, 4, 8, 7], "ver": 38, "libres": 4, "grupo": "mamífero", "amen": "no"}, "Sobrepuesto austral": {"n": 19, "meses": [1, 2], "porMes": [5, 5, 1, 1, 0, 0, 0, 0, 4, 2, 0, 1], "ver": 18, "libres": 5, "grupo": "ave", "amen": "no"}, "Peludo": {"n": 168, "meses": [3], "porMes": [27, 30, 31, 9, 0, 2, 0, 8, 7, 17, 22, 15], "ver": 167, "libres": 34, "grupo": "mamífero", "amen": "no"}, "Loro barranquero": {"n": 11, "meses": [9], "porMes": [1, 2, 0, 0, 0, 0, 0, 0, 4, 0, 3, 1], "ver": 10, "libres": 4, "grupo": "ave", "amen": "no"}, "Pingüino de Magallanes": {"n": 60, "meses": [2], "porMes": [10, 12, 2, 4, 0, 3, 0, 3, 2, 11, 10, 3], "ver": 57, "libres": 17, "grupo": "ave", "amen": "sí"}, "Calandria mora": {"n": 175, "meses": [11], "porMes": [29, 16, 15, 10, 1, 0, 2, 18, 17, 22, 35, 10], "ver": 168, "libres": 33, "grupo": "ave", "amen": "no"}, "Yal": {"n": 175, "meses": [11], "porMes": [24, 12, 8, 3, 1, 0, 2, 15, 13, 39, 42, 16], "ver": 168, "libres": 36, "grupo": "ave", "amen": "no"}, "Zorrillo de espalda blanca de Patagonia": {"n": 22, "meses": [11], "porMes": [2, 1, 5, 1, 1, 1, 2, 0, 0, 2, 6, 1], "ver": 19, "libres": 4, "grupo": "mamífero", "amen": "no"}, "Parabunodactis imperfecta": {"n": 20, "meses": [4], "porMes": [1, 4, 2, 5, 3, 0, 0, 1, 1, 1, 2, 0], "ver": 14, "libres": 1, "grupo": "otro animal", "amen": "no"}, "Cormorán imperial": {"n": 72, "meses": [11], "porMes": [1, 9, 3, 7, 0, 0, 2, 5, 17, 5, 19, 4], "ver": 65, "libres": 18, "grupo": "ave", "amen": "no"}, "Loica": {"n": 71, "meses": [11], "porMes": [8, 7, 6, 1, 0, 3, 1, 10, 3, 11, 16, 5], "ver": 66, "libres": 17, "grupo": "ave", "amen": "no"}, "Gaucho chico": {"n": 13, "meses": [11], "porMes": [3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0], "ver": 12, "libres": 3, "grupo": "ave", "amen": "no"}, "Diuca": {"n": 13, "meses": [10, 11], "porMes": [3, 0, 0, 0, 0, 0, 0, 0, 2, 4, 4, 0], "ver": 12, "libres": 2, "grupo": "ave", "amen": "no"}, "Borrego Doméstico": {"n": 15, "meses": [10], "porMes": [4, 0, 0, 2, 0, 0, 0, 4, 0, 5, 0, 0], "ver": 3, "libres": 5, "grupo": "mamífero", "amen": "no"}, "Pato Crestón": {"n": 32, "meses": [9, 11], "porMes": [2, 0, 1, 0, 1, 0, 1, 5, 6, 5, 6, 5], "ver": 31, "libres": 8, "grupo": "ave", "amen": "no"}, "Monjita castaña": {"n": 9, "meses": [2, 11], "porMes": [1, 3, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0], "ver": 9, "libres": 3, "grupo": "ave", "amen": "sí"}, "Bandurrita esteparia": {"n": 30, "meses": [11], "porMes": [0, 4, 4, 0, 0, 0, 0, 1, 5, 6, 10, 0], "ver": 29, "libres": 9, "grupo": "ave", "amen": "no"}, "Canastero patagónico": {"n": 15, "meses": [11], "porMes": [2, 1, 0, 1, 0, 0, 0, 0, 1, 4, 6, 0], "ver": 11, "libres": 6, "grupo": "ave", "amen": "no"}, "Gorrión Chingolo": {"n": 64, "meses": [11], "porMes": [11, 4, 2, 1, 1, 0, 0, 4, 6, 9, 18, 8], "ver": 59, "libres": 12, "grupo": "ave", "amen": "no"}, "Gaviota Meridional": {"n": 132, "meses": [11], "porMes": [14, 15, 3, 8, 4, 0, 0, 14, 18, 19, 24, 13], "ver": 131, "libres": 25, "grupo": "ave", "amen": "no"}, "Guanaco": {"n": 245, "meses": [11], "porMes": [43, 20, 14, 7, 7, 0, 2, 27, 19, 30, 49, 27], "ver": 245, "libres": 45, "grupo": "mamífero", "amen": "no"}, "Aguilucho": {"n": 66, "meses": [11], "porMes": [10, 10, 6, 2, 1, 0, 0, 6, 8, 6, 13, 4], "ver": 65, "libres": 14, "grupo": "ave", "amen": "no"}, "Charrán de Sandwich": {"n": 11, "meses": [2], "porMes": [1, 5, 2, 1, 0, 0, 0, 0, 0, 1, 0, 1], "ver": 11, "libres": 2, "grupo": "ave", "amen": "no"}, "Cormorán de las rocas": {"n": 49, "meses": [11], "porMes": [2, 6, 3, 2, 0, 0, 0, 3, 9, 4, 16, 4], "ver": 47, "libres": 6, "grupo": "ave", "amen": "no"}, "Tecolote llanero": {"n": 29, "meses": [10], "porMes": [6, 2, 1, 0, 0, 1, 0, 0, 1, 8, 6, 4], "ver": 28, "libres": 5, "grupo": "ave", "amen": "no"}, "Paloma antártica": {"n": 70, "meses": [9, 11], "porMes": [4, 4, 4, 3, 1, 0, 3, 8, 15, 10, 15, 3], "ver": 68, "libres": 12, "grupo": "ave", "amen": "no"}, "Golondrina negra": {"n": 37, "meses": [11], "porMes": [11, 0, 0, 0, 0, 0, 0, 0, 1, 9, 14, 2], "ver": 30, "libres": 9, "grupo": "ave", "amen": "no"}, "Caminera estriada": {"n": 23, "meses": [11], "porMes": [0, 3, 1, 0, 0, 0, 0, 1, 0, 3, 12, 3], "ver": 18, "libres": 4, "grupo": "ave", "amen": "no"}, "Águila mora": {"n": 9, "meses": [3], "porMes": [1, 0, 3, 1, 0, 0, 0, 2, 0, 0, 2, 0], "ver": 8, "libres": 1, "grupo": "ave", "amen": "no"}, "Coludito cola negra": {"n": 15, "meses": [10], "porMes": [0, 3, 1, 0, 0, 0, 0, 3, 0, 4, 3, 1], "ver": 14, "libres": 0, "grupo": "ave", "amen": "no"}, "Chiguanco": {"n": 26, "meses": [11], "porMes": [0, 1, 3, 0, 0, 0, 0, 4, 1, 5, 9, 3], "ver": 25, "libres": 2, "grupo": "ave", "amen": "no"}, "Chorlo de Doble Collar": {"n": 18, "meses": [11], "porMes": [0, 1, 2, 0, 0, 0, 0, 0, 3, 3, 7, 2], "ver": 16, "libres": 3, "grupo": "ave", "amen": "no"}, "Petrel gigante": {"n": 86, "meses": [10], "porMes": [10, 4, 0, 0, 0, 0, 1, 18, 6, 22, 21, 4], "ver": 78, "libres": 9, "grupo": "ave", "amen": "sí"}, "Charrán Real": {"n": 34, "meses": [11], "porMes": [3, 4, 2, 2, 0, 0, 0, 0, 5, 5, 10, 3], "ver": 29, "libres": 11, "grupo": "ave", "amen": "no"}, "lagartija cabeza negra": {"n": 85, "meses": [11], "porMes": [14, 11, 7, 2, 0, 0, 0, 1, 6, 16, 20, 8], "ver": 62, "libres": 19, "grupo": "reptil", "amen": "no"}, "Culebra jarillera": {"n": 19, "meses": [11], "porMes": [3, 2, 3, 0, 0, 0, 0, 1, 0, 3, 6, 1], "ver": 19, "libres": 3, "grupo": "reptil", "amen": "no"}, "Corúa Neotropical": {"n": 44, "meses": [11], "porMes": [4, 0, 2, 4, 1, 0, 0, 4, 7, 8, 12, 2], "ver": 37, "libres": 11, "grupo": "ave", "amen": "no"}, "Garza Nocturna Corona Negra": {"n": 14, "meses": [3], "porMes": [2, 3, 4, 2, 1, 0, 0, 0, 0, 1, 0, 1], "ver": 14, "libres": 2, "grupo": "ave", "amen": "no"}, "esponja zapallo": {"n": 9, "meses": [10], "porMes": [0, 1, 1, 0, 0, 0, 1, 1, 1, 2, 1, 1], "ver": 1, "libres": 0, "grupo": "otro animal", "amen": "no"}, "Mero de Patagonia": {"n": 10, "meses": [2, 11], "porMes": [0, 3, 0, 0, 2, 0, 0, 0, 0, 2, 3, 0], "ver": 10, "libres": 0, "grupo": "pez", "amen": "no"}, "Medusa boca de bandera": {"n": 8, "meses": [3], "porMes": [2, 2, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0], "ver": 8, "libres": 2, "grupo": "otro animal", "amen": "no"}, "Gaviota gris": {"n": 37, "meses": [11], "porMes": [0, 1, 0, 4, 1, 0, 0, 7, 7, 3, 13, 1], "ver": 36, "libres": 5, "grupo": "ave", "amen": "sí"}, "Ostrero negro": {"n": 53, "meses": [11], "porMes": [3, 2, 1, 1, 0, 0, 0, 7, 9, 9, 17, 4], "ver": 49, "libres": 7, "grupo": "ave", "amen": "no"}, "Petrel gigante oscuro": {"n": 25, "meses": [9], "porMes": [0, 0, 0, 0, 0, 0, 0, 4, 10, 5, 6, 0], "ver": 25, "libres": 3, "grupo": "ave", "amen": "no"}, "Cauquén común": {"n": 8, "meses": [8], "porMes": [0, 0, 1, 0, 0, 1, 0, 4, 1, 0, 1, 0], "ver": 8, "libres": 3, "grupo": "ave", "amen": "sí"}, "Chorlo cabezón": {"n": 12, "meses": [11], "porMes": [1, 0, 3, 1, 0, 0, 0, 1, 0, 2, 4, 0], "ver": 12, "libres": 2, "grupo": "ave", "amen": "no"}, "Cernícalo americano": {"n": 18, "meses": [8], "porMes": [3, 1, 2, 0, 1, 0, 0, 4, 1, 1, 3, 2], "ver": 16, "libres": 2, "grupo": "ave", "amen": "no"}, "Jilguero austral": {"n": 9, "meses": [12], "porMes": [2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 3], "ver": 9, "libres": 0, "grupo": "ave", "amen": "no"}, "Yarará ñata": {"n": 14, "meses": [11], "porMes": [3, 1, 0, 1, 0, 0, 0, 0, 0, 2, 6, 1], "ver": 14, "libres": 3, "grupo": "reptil", "amen": "no"}, "Macá grande": {"n": 26, "meses": [11], "porMes": [1, 1, 1, 1, 0, 0, 1, 4, 5, 3, 7, 2], "ver": 23, "libres": 1, "grupo": "ave", "amen": "no"}, "Chimango": {"n": 11, "meses": [10], "porMes": [1, 1, 1, 1, 0, 0, 0, 0, 1, 3, 1, 2], "ver": 11, "libres": 3, "grupo": "ave", "amen": "no"}, "Gaviota cocinera": {"n": 17, "meses": [11], "porMes": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 1], "ver": 10, "libres": 1, "grupo": "ave", "amen": "no"}, "Gaviotín sudamericano": {"n": 24, "meses": [11], "porMes": [4, 8, 0, 0, 0, 0, 0, 0, 0, 2, 9, 1], "ver": 16, "libres": 4, "grupo": "ave", "amen": "no"}, "Gallinazo Cabeza Roja Tropical": {"n": 8, "meses": [11], "porMes": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0], "ver": 2, "libres": 0, "grupo": "ave", "amen": "no"}, "Canastero coludo": {"n": 15, "meses": [11], "porMes": [1, 0, 0, 0, 0, 0, 0, 0, 3, 2, 9, 0], "ver": 10, "libres": 4, "grupo": "ave", "amen": "no"}, "Gorrión común": {"n": 11, "meses": [11], "porMes": [2, 0, 0, 2, 0, 0, 0, 2, 0, 0, 5, 0], "ver": 9, "libres": 2, "grupo": "ave", "amen": "no"}, "Garza blanca": {"n": 13, "meses": [10, 11], "porMes": [1, 1, 1, 2, 0, 0, 0, 1, 1, 3, 3, 0], "ver": 12, "libres": 5, "grupo": "ave", "amen": "no"}, "Halcón Peregrino": {"n": 8, "meses": [12], "porMes": [1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 3], "ver": 8, "libres": 3, "grupo": "ave", "amen": "no"}, "Erizo desnudo verde": {"n": 14, "meses": [4], "porMes": [1, 2, 1, 4, 1, 0, 1, 0, 0, 1, 3, 0], "ver": 12, "libres": 0, "grupo": "otro animal", "amen": "no"}, "Cangrejo verde europeo": {"n": 19, "meses": [11], "porMes": [0, 5, 1, 2, 0, 0, 0, 1, 2, 1, 6, 1], "ver": 15, "libres": 2, "grupo": "otro animal", "amen": "no"}, "Anémona joya": {"n": 12, "meses": [11], "porMes": [0, 2, 2, 1, 1, 0, 0, 0, 1, 1, 4, 0], "ver": 12, "libres": 0, "grupo": "otro animal", "amen": "no"}, "Eudromia elegans patagonica": {"n": 9, "meses": [11], "porMes": [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 7, 1], "ver": 8, "libres": 0, "grupo": "ave", "amen": "no"}, "lagartija esbelta": {"n": 13, "meses": [3, 12], "porMes": [2, 2, 3, 0, 0, 0, 0, 1, 0, 0, 2, 3], "ver": 13, "libres": 2, "grupo": "reptil", "amen": "no"}, "Liebre europea": {"n": 17, "meses": [1], "porMes": [5, 3, 0, 0, 0, 0, 1, 0, 1, 2, 3, 2], "ver": 15, "libres": 1, "grupo": "mamífero", "amen": "no"}, "Golondrina tijereta": {"n": 18, "meses": [12], "porMes": [4, 0, 0, 0, 0, 0, 0, 0, 0, 2, 5, 7], "ver": 18, "libres": 7, "grupo": "ave", "amen": "no"}, "Lama guanicoe guanicoe": {"n": 9, "meses": [11], "porMes": [1, 0, 1, 1, 0, 0, 2, 0, 1, 0, 3, 0], "ver": 9, "libres": 1, "grupo": "mamífero", "amen": "no"}};
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
 const URL_BUZON='https://script.google.com/macros/s/AKfycbzLxvvU5Nw5Zx1yKyeb9z7WB1b2AQD8x7FcPpFznLSr3K8kImnVx4dNrX1Z0WntVigUjg/exec';
 const K_SES='pps.sesion.v1', K_DAT='pps.datos.v1', K_BORR='pps.proyecto-valdes.v1';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let SES=LS.get(K_SES,null); if(SES&&SES.fecha!==hoyISO()) SES={...SES,fecha:hoyISO()};
-const T0=Date.now();
+const T0=Date.now(), R={};
+const anotar=(k,v)=>{ if(!(k in R)) R[k]=v; };
 function pintarQuien(){
   const q=$('quien');
   if(SES){ q.innerHTML=`Estás como <b>${esc(SES.nombre)}</b> · <button type="button" id="otro">No soy yo</button>`; $('otro').onclick=()=>{SES=null;pintarQuien()}; return; }
@@ -253,6 +342,49 @@ function pintarQuien(){
   $('qok').addEventListener('click',()=>{const n=$('qnom').value.trim().replace(/\s+/g,' '); if(n.length<3)return; SES={nombre:n,anio:'3ro',fecha:hoyISO()}; LS.set(K_SES,SES); pintarQuien();});
 }
 pintarQuien();
+
+document.querySelectorAll('select.mes, #apuesta').forEach(s=>MESES.forEach((m,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=m;s.append(o)}));
+const animal=()=>$('animal').value;
+function verApuesta(){
+  const a=animal(), m=+$('apuesta').value, p=$('apuestaTxt');
+  if(!a||!m){p.hidden=true;return}
+  p.hidden=false; p.textContent=`Tu hipótesis: ${a} se registra más en ${MESES[m-1]}. En el paso 3 la ponés a prueba con los datos.`;
+}
+$('animal').addEventListener('change',()=>{verApuesta();document.querySelectorAll('.consulta .res').forEach(r=>{r.textContent='';r.className='res'});});
+$('apuesta').addEventListener('change',verApuesta);
+
+function armarPreg(g){
+  const id=g.dataset.p, ok=+g.dataset.ok, bs=[...g.querySelectorAll('.opc button')], exp=g.querySelector('.exp');
+  bs.forEach((b,i)=>b.addEventListener('click',()=>{
+    const txt=b.textContent.trim();
+    if(i===ok){ b.classList.add('ok'); if(exp) exp.hidden=false; anotar(id,{ok:true,txt}); }
+    else { b.classList.add('no'); anotar(id,{ok:false,txt}); }
+  }));
+}
+document.querySelectorAll('.preg[data-p]').forEach(armarPreg);
+
+document.querySelectorAll('.consulta').forEach(c=>{
+  const k=c.dataset.k, b=c.querySelector('.fila button'), res=c.querySelector('.res');
+  b.addEventListener('click',()=>{
+    const a=animal();
+    if(!a){res.className='res mal';res.textContent='Primero elegí tu especie, arriba.';return}
+    const d=A[a];
+    if(k==='mes'){
+      const m=+c.querySelector('select').value; if(!m)return;
+      const bien=d.meses.includes(m); anotar(k+':'+a,{ok:bien,txt:MESES[m-1]});
+      res.className='res '+(bien?'ok':'mal');
+      if(bien){const ap=+$('apuesta').value;
+        res.textContent='✓ '+MESES[m-1]+', con '+d.porMes[m-1]+' registros.'+(ap?(ap===m?' Tu hipótesis se confirma.':' Tu hipótesis era '+MESES[ap-1]+': en ese mes hay '+d.porMes[ap-1]+'.'):'');}
+      else res.textContent='Mirá de nuevo: ¿agrupaste por mes con el filtro de tu animal puesto?';
+      return;
+    }
+    const v=c.querySelector('input.n').value; if(v==='')return;
+    const esp={n:d.n,ver:d.ver,lib:d.libres}[k], bien=+v===esp;
+    anotar(k+':'+a,{ok:bien,txt:v});
+    res.className='res '+(bien?'ok':'mal');
+    res.textContent=bien?(k==='lib'?`✓ Son ${esp} de ${d.n}. Las demás no se pueden usar para vender.`:k==='ver'?`✓ ${esp} de ${d.n}.`:'✓ Eso.'):'Mirá de nuevo los filtros: ¿están todos los que hacen falta?';
+  });
+});
 
 /* chips del diagrama */
 document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');guardar()}));
@@ -286,7 +418,7 @@ function csv(){const ns=COLS.map(x=>x.n).filter(Boolean);$('csv').textContent=ns
 $('mascol').addEventListener('click',()=>{COLS.push({n:'',t:'texto',k:false});pintarCols();});
 
 /* borrador: queda en esta compu por si se cierra la página */
-const CAMPOS=['quienusa','problema','r-sensor','r-op','r-num','r-hace','r-porque','lic','nido'];
+const CAMPOS=['animal','apuesta','conclu','quienusa','problema','r-sensor','r-op','r-num','r-hace','r-porque','lic','nido'];
 function guardar(){LS.set(K_BORR,{c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value])),req:[...document.querySelectorAll('.req')].map(i=>i.value),
   ch:Object.fromEntries(['c-mide','c-hace','c-guarda'].map(id=>[id,elegidos(id)])),cols:COLS});}
 (function(){const b=LS.get(K_BORR,null); if(!b)return;
@@ -299,16 +431,26 @@ pintarCols();csv();regla();
 
 function mandarTodo(){
   if(!SES){$('mandarr').className='res mal';$('mandarr').textContent='Escribí tu nombre arriba de todo.';const i=$('qnom');if(i){i.focus();i.scrollIntoView({block:'center'})}return;}
-  const ejs=[], ab=(c,txt)=>ejs.push({c,t:'texto',q:txt||'(vacío)',i:1,ok:!!txt,ok1:!!txt,p:0,s:!txt,sg:0});
-  ab('Para quién',$('quienusa').value); ab('El problema',$('problema').value.trim());
-  [...document.querySelectorAll('.req')].forEach((r,i)=>ab('Requerimiento '+(i+1),r.value.trim()));
+  const a=animal()||'(sin especie)', ejs=[];
+  const auto=(c,k)=>{const x=R[k]; ejs.push({c,t:'auto',q:x?x.txt:'(no respondió)',i:1,ok:!!(x&&x.ok),ok1:!!(x&&x.ok),p:0,s:!x,sg:0});};
+  const ab=(c,txt)=>ejs.push({c,t:'texto',q:txt||'(vacío)',i:1,ok:!!txt,ok1:!!txt,p:0,s:!txt,sg:0});
+  const ap=+$('apuesta').value; ab('Investigación · especie e hipótesis',a+(ap?' · hipótesis: '+MESES[ap-1]:''));
+  auto('Investigación · para qué está el id (clave)','id'); auto('Investigación · el mes es una categoría','mes');
+  const py=[...document.querySelectorAll('.consulta input.py')].map(i=>i.value.trim());
+  auto('Consulta 1 · cuántas veces se registró','n:'+a); ab('Consulta 1 · línea de Python',py[0]);
+  auto('Consulta 2 · el mes con más registros','mes:'+a); ab('Consulta 2 · línea de Python',py[1]);
+  auto('Consulta 3 · cuántas verificadas','ver:'+a); ab('Consulta 3 · línea de Python',py[2]);
+  auto('Licencias · fotos que sirven para el folleto','lib:'+a); auto('Noviembre: más fotos no es más animales','nov');
+  ab('Investigación · su dato y su conclusión',$('conclu').value.trim());
+  ab('Sistema · para quién',$('quienusa').value); ab('Sistema · el problema',$('problema').value.trim());
+  [...document.querySelectorAll('.req')].forEach((r,i)=>ab('Sistema · requerimiento '+(i+1),r.value.trim()));
   ab('Diagrama · mide',elegidos('c-mide').join(', ')); ab('Diagrama · hace',elegidos('c-hace').join(', ')); ab('Diagrama · guarda',elegidos('c-guarda').join(', '));
   ab('La regla (código)',$('r-num').value&&$('r-sensor').value?$('r-cod').textContent:''); ab('Por qué ese número y cuándo falla',$('r-porque').value.trim());
-  const ns=COLS.filter(x=>x.n); ab('La tabla · columnas',ns.map(x=>x.n+' ('+x.t+')').join(', ')); ab('La tabla · clave',(COLS.find(x=>x.k&&x.n)||{}).n||'');
-  ab('Licencia',$('lic').value); ab('El nido de la especie amenazada',$('nido').value.trim());
-  const seg=Math.max(1,Math.round((Date.now()-T0)/1000));
+  ab('La tabla · columnas',COLS.filter(x=>x.n).map(x=>x.n+' ('+x.t+')').join(', ')); ab('La tabla · clave',(COLS.find(x=>x.k&&x.n)||{}).n||'');
+  ab('Licencia de sus datos',$('lic').value); ab('El nido de la especie amenazada',$('nido').value.trim());
+  const autos=ejs.filter(x=>x.t==='auto'), seg=Math.max(1,Math.round((Date.now()-T0)/1000));
   const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'3ro',fecha:SES.fecha,ts:new Date().toISOString(),
-    sala:'proyecto-valdes',salaNom:'Un sistema para Península Valdés',modo:'practica',total:ejs.length,resueltos:ejs.filter(x=>x.ok).length,sinAyuda:ejs.filter(x=>x.ok).length,pistas:0,salteadas:ejs.filter(x=>x.s).length,seg,ejs};
+    sala:'proyecto-valdes',salaNom:'Un sistema para Península Valdés',modo:'practica',total:autos.length,resueltos:autos.filter(x=>x.ok).length,sinAyuda:autos.filter(x=>x.ok1).length,pistas:0,salteadas:ejs.filter(x=>x.s).length,seg,ejs};
   const d=LS.get(K_DAT,[]);(Array.isArray(d)?d:[]).push(t);LS.set(K_DAT,d);
   $('mandarr').className='res';$('mandarr').textContent='Mandando…';
   fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)})
