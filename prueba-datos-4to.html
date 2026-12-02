@@ -206,6 +206,18 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 .tcomp th,.tcomp td{border:1px solid var(--raya);padding:6px 10px;text-align:center;font-family:var(--f-mono)}
 .tcomp th{color:var(--tinta)}
 .tcomp td.col{font-weight:700;color:#fff}
+.web-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.web-edit{grid-template-columns:1fr}}
+#web-cod{width:100%;min-height:560px;font:500 .78em var(--f-mono);line-height:1.5;color:#EDE8FA;background:#1E1934;border:0;border-radius:12px;padding:16px;resize:vertical;tab-size:2;white-space:pre}
+#web-prev{width:100%;height:560px;background:#fff;border:1.5px solid var(--raya);border-radius:12px}
+.botones{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.botones button{font:700 .8em var(--f-cuerpo);border-radius:999px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+.misiones{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.extra-tag{font:700 .65em var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--inf);border:1px solid var(--inf);border-radius:99px;padding:1px 8px;margin-right:6px}
+.misiones li div{min-width:0}
+.misiones li{display:flex;gap:10px;align-items:center;background:var(--hoja);border:1px solid var(--raya);border-radius:10px;padding:10px 14px}
+.misiones li::before{content:"○";font-weight:800;color:var(--tenue);width:1.2em}
+.misiones li.ok{border-color:var(--verde)} .misiones li.ok::before{content:"✓";color:var(--verde)}
 .fuentes{font-size:.8em;color:var(--tenue)} .fuentes a{color:var(--violeta)}
 </style>
 </head>
@@ -217,7 +229,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <div class="rot">4to · riesgo de incendio · Villa La Angostura</div>
     <h1>Semáforo de riesgo de incendio</h1>
     <p class="bajada">La Municipalidad quiere poner en la entrada de los senderos de la Villa un cartel con el <b>riesgo de incendio del día</b>, y una página web para que turistas y vecinos lo consulten antes de salir. Le pidieron a nuestro equipo el sistema que decide qué color mostrar.</p>
-    <p class="bajada" style="margin-top:14px">Antes de inventar una regla, hay que ver cómo lo hacen quienes lo calculan de verdad. El Servicio Meteorológico Nacional publica todos los días un índice de peligro de incendios, el <b>FWI</b> (<i>Fire Weather Index</i>), un sistema canadiense que Argentina adaptó en 1999. No usa un solo dato: usa cuatro, <b>medidos al mediodía</b> (temperatura, humedad, viento y la lluvia de las últimas 24 horas) y además <b>se acuerda de cómo venía el día anterior</b>.</p>
+    <p class="bajada" style="margin-top:14px">El Servicio Meteorológico Nacional publica todos los días un índice de peligro de incendios, el <b>FWI</b> (<i>Fire Weather Index</i>), un sistema canadiense que Argentina adaptó en 1999. No usa un solo dato: usa cuatro, <b>medidos al mediodía</b> (temperatura, humedad, viento y la lluvia de las últimas 24 horas) y además <b>se acuerda de cómo venía el día anterior</b>.</p>
   </header>
 
   <div class="solo-tarea entrega" style="gap:8px"><p style="font-weight:700;color:var(--tinta)">Tarea</p><p>Cada consulta trae los pasos para armarla en Explorando datos. Cuando la página marca ✓, está bien. Explicá cada una con tus palabras y al final tocá <b>Mandar</b>.</p></div>
@@ -330,6 +342,30 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <div class="fila"><button type="button" class="mandar" id="mandar">Mandar</button><span class="res" id="mandarr"></span></div>
   </section>
 
+  <div class="solo-clase">
+  <h2 class="etapa">Cierre · La página web</h2>
+  <section class="parte" aria-labelledby="t7">
+    <div class="num">Web</div>
+    <h2 id="t7">La página de la Municipalidad</h2>
+    <p>Para cerrar, tu equipo le entrega a la Municipalidad lo que pidió: un <b>index.html</b> con HTML, CSS y JavaScript que cuenta lo que encontraron y dice el riesgo del día con <b>tus reglas</b>. Si llegaste hasta acá, empezala hoy; si no, la terminamos la próxima clase. Lo que escribas queda guardado en esta compu.</p>
+    <div class="botones"><button type="button" id="web-empezar">Empezar con mi semáforo</button></div>
+    <div class="web-edit">
+      <div><textarea id="web-cod" spellcheck="false" aria-label="El código de tu página" placeholder="Tocá «Empezar con mi semáforo» y acá aparece el esqueleto de tu página."></textarea>
+        <div class="botones"><button type="button" id="web-tabla">Sumar la tabla de los días peligrosos</button><button type="button" id="web-bajar">Bajar index.html</button></div></div>
+      <iframe id="web-prev" sandbox="allow-scripts allow-same-origin" title="Vista previa de tu página"></iframe>
+    </div>
+    <ul class="misiones" id="web-mis">
+      <li data-m="titulo"><div><b>Tu título y tu texto.</b> Sacá todos los «COMPLETÁ» de arriba, en <code>&lt;h1&gt;</code> y en «Lo que encontramos».</div></li>
+      <li data-m="cartel"><div><b>El cartel decide.</b> Al tocar «Ver el riesgo» aparece un nivel con su color. Ya viene con tus reglas adentro de <code>calcularNivel</code>.</div></li>
+      <li data-m="consejos"><div><b>Qué recomendás en cada nivel.</b> En el JavaScript, completá los cuatro textos de <code>CONSEJOS</code>: qué tiene que hacer el visitante.</div></li>
+      <li data-m="estilo"><div><b>Tu estilo.</b> Al principio del <code>&lt;style&gt;</code>, en <code>:root</code>, cambiá al menos dos valores: colores o la letra.</div></li>
+      <li data-m="tabla"><div><b>Los datos que viste.</b> Una tabla con al menos cuatro días. El botón de arriba te arma una con los diez más peligrosos.</div></li>
+      <li data-m="reacciona"><div><b>Que reaccione.</b> <span class="extra-tag">extra</span> Sumale al CSS un <code>:hover</code> o una animación. Por ejemplo: <code>.tarjeta:hover { transform: scale(1.02); }</code></div></li>
+    </ul>
+    <p class="nota">Probala con el día más peligroso del verano, el 25 de enero: 20 °C, 43 % de humedad, 16 km/h de viento y 10 días sin lluvia. ¿Qué dice tu cartel? ¿Coincide con el índice? Para ver tu página sola, bajá el archivo y abrilo con doble clic.</p>
+  </section>
+  </div>
+
   <section class="parte" aria-labelledby="tsab">
     <div class="num">Saberes</div>
     <h2 id="tsab">Saberes recorridos y evaluados</h2>
@@ -338,6 +374,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
       <div class="sab"><b>Programación</b><div><ul><li>Condiciones combinadas: «todas» (<code>&amp;&amp;</code>) o «alguna» (<code>||</code>).</li><li>Una cadena de decisiones: <code>if</code>, <code>else if</code>, <code>else</code>.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Semáforo 2</p></div></div>
       <div class="sab"><b>Agentes y autómatas</b><div><ul><li>Ambiente, sensores y actuadores de un sistema que decide.</li><li>Un sistema con memoria: lo que hoy decide depende de cómo venía ayer.</li><li>Un autómata con cuatro estados y por qué conviene que no cambie a cada rato.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Semáforo 1 y 2</p></div></div>
       <div class="sab"><b>Pensamiento crítico</b><div><ul><li>De dónde sale cada número: un modelo, una medición, un índice calculado.</li><li>Una regla con los datos de un solo día no ve lo que se acumula.</li><li>Qué dejamos decidir solo a un sistema y quién se hace cargo si falla.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Datos 2 · Semáforo 2 y 3</p></div></div>
+      <div class="sab"><b>Páginas web</b><div><ul><li>HTML para la estructura; CSS para el estilo: variables de color y letra, tarjetas, <code>:hover</code>.</li><li>JavaScript: variables, una función que recibe cuatro datos y devuelve el nivel con <code>if</code> y <code>else if</code>, y cambiar el texto y el color de un elemento.</li><li>Mostrar los datos de una investigación en una tabla.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Cierre</p></div></div>
       <div class="sab"><b>Datos abiertos</b><div><ul><li>Datos de Open-Meteo con licencia CC BY: quién los produce y por qué podemos usarlos.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Datos 1</p></div></div>
     </div>
     <h3 style="margin-top:12px">Cómo se evalúa</h3>
@@ -410,13 +447,167 @@ function semaforo(){
 document.querySelectorAll('.nivel input, .nivel select').forEach(e=>{e.addEventListener('input',()=>{semaforo();guardar()});e.addEventListener('change',()=>{semaforo();guardar()})});
 const CAMPOS=['a-amb','a-act','e-comp','e-hist','e-arg','g-etica','m1','m2','m3'];
 function guardar(){LS.set(K_BORR,{R,PISTAS,cons:[...document.querySelectorAll('.consulta')].map(c=>[...c.querySelectorAll('input')].map(e=>e.value)),
-  niv:[...document.querySelectorAll('.nivel input, .nivel select')].map(e=>e.value),c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value]))});}
+  niv:[...document.querySelectorAll('.nivel input, .nivel select')].map(e=>e.value),web:($('web-cod')||{}).value||'',c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value]))});}
 (function(){const b=LS.get(K_BORR,null);if(!b)return;Object.assign(R,b.R||{});Object.assign(PISTAS,b.PISTAS||{});
   (b.cons||[]).forEach((vs,i)=>{const c=document.querySelectorAll('.consulta')[i];if(c)[...c.querySelectorAll('input')].forEach((e,j)=>{if(vs[j]!=null)e.value=vs[j]})});
   (b.niv||[]).forEach((v,i)=>{const e=document.querySelectorAll('.nivel input, .nivel select')[i];if(e&&v!=null)e.value=v});
-  CAMPOS.forEach(id=>{if(b.c&&b.c[id]!=null)$(id).value=b.c[id]});})();
+  CAMPOS.forEach(id=>{if(b.c&&b.c[id]!=null)$(id).value=b.c[id]});
+  if(b.web)$('web-cod').value=b.web;})();
 document.querySelectorAll('main input, main textarea').forEach(e=>e.addEventListener('input',guardar));
 semaforo();
+
+/* ---- Cierre: la página web ---- */
+function plantilla(){
+  const cod=(window.CODIGO||'nivel = "Bajo";').split('\n').map(l=>'    '+l).join('\n');
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riesgo de incendio · Villa La Angostura</title>
+  <style>
+    :root {
+      --fondo: #f4f1ea;
+      --texto: #2b2b2b;
+      --principal: #7a3b1e;
+      --tarjeta: #ffffff;
+      --fuente: "Trebuchet MS", system-ui, sans-serif;
+    }
+    body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--fuente); line-height: 1.5; }
+    header { background: var(--principal); color: white; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 2rem; }
+    main { max-width: 680px; margin: 0 auto; padding: 20px; }
+    .tarjeta { background: var(--tarjeta); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(0, 0, 0, .08); }
+    h2 { color: var(--principal); margin-top: 0; }
+    label { display: inline-block; margin: 4px 14px 4px 0; }
+    input { width: 4.5em; padding: 6px; border: 1px solid #bbb; border-radius: 8px; font-size: 1rem; }
+    button { background: var(--principal); color: white; border: 0; border-radius: 999px; padding: 10px 22px; font-size: 1rem; cursor: pointer; margin-top: 10px; }
+    #cartel { margin-top: 16px; padding: 24px; border-radius: 14px; text-align: center; color: white; background: gray; }
+    #cartel .nivel { font-size: 2rem; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: center; }
+    th { color: var(--principal); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>COMPLETÁ: el título de tu página</h1>
+  </header>
+
+  <main>
+    <section class="tarjeta">
+      <h2>Lo que encontramos</h2>
+      <p>COMPLETÁ: lo que encontró tu equipo. Podés copiar tu «Encontramos que…».</p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>¿Qué riesgo hay hoy?</h2>
+      <label>Temperatura <input id="temp" type="number" value="20"> °C</label>
+      <label>Humedad <input id="hum" type="number" value="50"> %</label>
+      <label>Viento <input id="viento" type="number" value="10"> km/h</label>
+      <label>Días sin lluvia <input id="dias" type="number" value="3"></label>
+      <div><button onclick="mostrar()">Ver el riesgo</button></div>
+      <div id="cartel">
+        <div class="nivel">—</div>
+        <div id="consejo"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  var COLORES = { "Bajo": "#2E8B57", "Moderado": "#D9B21C", "Alto": "#E07B1F", "Extremo": "#C8352E" };
+
+  var CONSEJOS = {
+    "Bajo": "COMPLETÁ: qué le recomendás al visitante",
+    "Moderado": "COMPLETÁ: qué le recomendás al visitante",
+    "Alto": "COMPLETÁ: qué le recomendás al visitante",
+    "Extremo": "COMPLETÁ: qué le recomendás al visitante"
+  };
+
+  function calcularNivel(temperatura, humedad, viento, diasSinLluvia) {
+    var nivel;
+${cod}
+    return nivel;
+  }
+
+  function mostrar() {
+    var nivel = calcularNivel(
+      Number(document.getElementById("temp").value),
+      Number(document.getElementById("hum").value),
+      Number(document.getElementById("viento").value),
+      Number(document.getElementById("dias").value)
+    );
+    var cartel = document.getElementById("cartel");
+    cartel.style.background = COLORES[nivel];
+    cartel.querySelector(".nivel").textContent = nivel;
+    document.getElementById("consejo").textContent = CONSEJOS[nivel];
+  }
+
+  mostrar();
+  <\/script>
+</body>
+</html>
+`;
+}
+function tablaDias(){
+  const reglas=NIV.map(([k])=>leer(k));
+  const filas=TOP.map(x=>`        <tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[5]}</td><td>${x[9]}</td><td>${nivelDe(reglas,x)}</td></tr>`).join('\n');
+  return `    <section class="tarjeta">
+      <h2>Los 10 días más peligrosos del verano</h2>
+      <table>
+        <tr><th>Fecha</th><th>Temp.</th><th>Humedad</th><th>Viento</th><th>Días sin lluvia</th><th>Índice</th><th>Nuestro semáforo</th></tr>
+${filas}
+      </table>
+    </section>
+
+`;
+}
+const HECHAS_WEB={};
+function regWeb(clave,concepto,detalle){
+  if(!SES||(HECHAS_WEB[clave]&&clave!=='bajo'))return; HECHAS_WEB[clave]=1;
+  const seg=Math.max(1,Math.round((Date.now()-T0)/1000));
+  const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'4to',fecha:SES.fecha,ts:new Date().toISOString(),
+    sala:'semaforo-fuego-web',salaNom:'Semáforo de incendio · la página web',modo:'practica',total:1,resueltos:1,sinAyuda:1,pistas:0,salteadas:0,seg,
+    ejs:[{c:concepto,t:'web',q:(detalle||'').slice(0,3000),i:1,ok:true,ok1:true,p:0,s:false,sg:seg}]};
+  const d=LS.get(K_DAT,[]);(Array.isArray(d)?d:[]).push(t);LS.set(K_DAT,d);
+  fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)}).catch(()=>{});
+}
+const MISION_TXT={titulo:'Web · título y texto propios',cartel:'Web · el cartel decide con sus reglas',consejos:'Web · los consejos de cada nivel (JavaScript)',estilo:'Web · su estilo en :root (CSS)',tabla:'Web · tabla con los datos que vio',reacciona:'Web · extra: :hover o animación'};
+const ROOT0={'--fondo':'#f4f1ea','--texto':'#2b2b2b','--principal':'#7a3b1e','--tarjeta':'#ffffff','--fuente':'"trebuchet ms", system-ui, sans-serif'};
+function revisarWeb(){
+  const f=$('web-prev'); let d,w; try{d=f.contentDocument;w=f.contentWindow}catch(e){return}
+  if(!d||!d.body||!d.body.textContent.trim())return; const ok={};
+  try{ const h1=d.querySelector('h1'), txt=d.body.textContent;
+    ok.titulo=!!h1&&h1.textContent.trim().length>=8&&!/COMPLET/i.test(h1.textContent)&&!/COMPLET/i.test((d.querySelector('.tarjeta p')||{textContent:'COMPLETÁ'}).textContent)&&txt.replace(/\s+/g,' ').length>=150; }catch(e){}
+  try{ if(typeof w.mostrar==='function'){w.mostrar();const c=d.querySelector('#cartel .nivel');
+    ok.cartel=!!c&&['Bajo','Moderado','Alto','Extremo'].includes(c.textContent.trim());} }catch(e){}
+  try{ const C=w.CONSEJOS; ok.consejos=!!C&&['Bajo','Moderado','Alto','Extremo'].every(k=>typeof C[k]==='string'&&C[k].trim().length>=10&&!/COMPLET/i.test(C[k])); }catch(e){}
+  try{ const cs=w.getComputedStyle(d.documentElement); let dif=0;
+    Object.keys(ROOT0).forEach(k=>{const v=cs.getPropertyValue(k).trim().toLowerCase().replace(/\s+/g,' ');if(v&&v!==ROOT0[k])dif++}); ok.estilo=dif>=2; }catch(e){}
+  try{ ok.tabla=d.querySelectorAll('table tr').length>=5; }catch(e){}
+  try{ const rs=[...d.styleSheets].flatMap(h=>{try{return [...h.cssRules]}catch(_){return []}});
+    ok.reacciona=rs.some(r=>(r.selectorText||'').includes(':hover')||r.type===7); }catch(e){}
+  document.querySelectorAll('#web-mis li').forEach(li=>{const m=li.dataset.m;
+    const bien=!!ok[m]; li.classList.toggle('ok',bien);
+    if(bien) regWeb(m,MISION_TXT[m],$('web-cod').value);});
+}
+let _wt=null;
+function vistaWeb(){ const v=$('web-cod').value; $('web-prev').srcdoc=v||'<p style="font-family:sans-serif;color:#777;padding:20px">Acá vas a ver tu página.</p>'; clearTimeout(_wt); _wt=setTimeout(revisarWeb,500); }
+$('web-prev').addEventListener('load',()=>{clearTimeout(_wt);_wt=setTimeout(revisarWeb,250)});
+$('web-cod').addEventListener('input',()=>{vistaWeb();guardar()});
+$('web-cod').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,a=t.selectionStart;t.value=t.value.slice(0,a)+'  '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=a+2;vistaWeb();guardar()}});
+$('web-empezar').addEventListener('click',()=>{
+  if($('web-cod').value.trim()&&!confirm('Ya tenés una página escrita. ¿Empezar de nuevo y perder lo que hiciste?'))return;
+  $('web-cod').value=plantilla(); vistaWeb(); guardar(); regWeb('empezo','Web · empezó la página','');});
+$('web-tabla').addEventListener('click',()=>{
+  const ta=$('web-cod'); if(!ta.value.trim()){alert('Primero tocá «Empezar con mi semáforo».');return}
+  const t=tablaDias(); let i=ta.value.lastIndexOf('  </main>'); if(i<0)i=ta.value.lastIndexOf('  <script>');
+  ta.value=i>=0?ta.value.slice(0,i)+t+ta.value.slice(i):ta.value+'\n'+t; vistaWeb(); guardar();});
+$('web-bajar').addEventListener('click',()=>{
+  const v=$('web-cod').value; if(!v.trim()){alert('Primero armá tu página.');return}
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([v],{type:'text/html'})); a.download='index.html'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  regWeb('bajo','Web · bajó su index.html',v);});
+if($('web-cod').value) vistaWeb(); else $('web-prev').srcdoc='<p style="font-family:sans-serif;color:#777;padding:20px">Acá vas a ver tu página.</p>';
 function mandar(){
   const MR=$('mandarr');
   if(!SES){MR.className='res mal';MR.textContent='Escribí tu nombre arriba de todo.';const i=$('qnom');if(i){i.focus();i.scrollIntoView({block:'center'})}return;}
@@ -430,6 +621,7 @@ function mandar(){
   ab('Semáforo · avisó en los días peligrosos',`${window.AVISOS} de 10 (Alto o Extremo)`); ab('Semáforo · qué le falta o cuánto avisa de más',$('e-comp').value.trim());
   ab('Semáforo · por qué esos números',$('e-arg').value.trim()); ab('Semáforo · cambia de color sin que cambie nada',$('e-hist').value.trim());
   ab('Ética · ¿cierra solo la barrera?',$('g-etica').value.trim());
+  if($('web-cod').value.trim())ab('Página web · código',$('web-cod').value.slice(0,3000));
   ab('Encontramos que',$('m1').value.trim()); ab('Lo sabemos porque',$('m2').value.trim()); ab('Todavía no sabemos',$('m3').value.trim());
   const autos=ejs.filter(x=>x.t==='auto'), seg=Math.max(1,Math.round((Date.now()-T0)/1000));
   const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'4to',fecha:SES.fecha,ts:new Date().toISOString(),
