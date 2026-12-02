@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El río Chimehuín · 1ro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* El río Chimehuín (1ro, fortalecimiento): una situación del viaje y un dispositivo para la base
+   de rafting. Siete pasos; cada uno se corrige solo cuando se puede, y cada respuesta se manda
+   al buzón en el momento (Tandas + Detalle), con reintento si no hay internet.
+   Los programas se arman con los bloques de la consola de 1ro y se comprueban corriéndolos
+   «en el papel» contra el río: crece, no crece, salpica una ola, devuelven los chalecos. */
+:root{
+  --papel:#F3F1F7; --hoja:#FCFBFE; --raya:#DAD4E6;
+  --tinta:#161226; --texto:#3B3350; --tenue:#5F5779;
+  --violeta:#5B3FA8; --inf:#9A3A80; --inf-w:rgba(154,58,128,.10);
+  --rojo:#C8352E; --verde:#2E8B57; --rio:#2F7FB5;
+  --b-salida:#3E7FD9; --b-control:#E8930C; --b-mate:#3B9E4C; --b-entrada:#8A5BE6; --b-var:#C94BB8; --b-sensor:#0F9A9A;
+  --caja:#2A2440;
+  --f-titulo:"Bricolage Grotesque",Georgia,serif;
+  --f-cuerpo:Manrope,system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --papel:#0E0C18; --hoja:#1B1830; --raya:#332D50;
+  --tinta:#F6F3FF; --texto:#D6D0E8; --tenue:#ABA3C4;
+  --violeta:#B197EE; --inf:#E88BCB; --inf-w:rgba(232,139,203,.14);
+  --rojo:#F07068; --verde:#5CC98C; --caja:#000;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--texto);font-family:var(--f-cuerpo);font-size:clamp(16px,1.3vw,18px);line-height:1.5;margin:0}
+main{max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,44px) 16px 80px;display:flex;flex-direction:column;gap:24px}
+[hidden]{display:none!important}
+.rot{font-family:var(--f-mono);font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)}
+h1{font-family:var(--f-titulo);font-weight:800;color:var(--tinta);font-size:clamp(38px,5.5vw,66px);line-height:1;letter-spacing:-.02em;margin:.2em 0 0}
+.bajada{font-size:1.12em;max-width:40em;margin:.6em 0 0;color:var(--tinta)}
+h2{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 10px}
+h3{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.1em;margin:0 0 8px}
+button,select,input,textarea{font:inherit}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--violeta);background:var(--hoja);color:var(--violeta);font-weight:700;border-radius:999px;padding:8px 18px;cursor:pointer}
+.btn.lleno{background:var(--violeta);color:var(--hoja)}
+.btn.grande{font-size:1.12em;padding:12px 26px}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--inf);outline-offset:2px}
+input[type=text]{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:10px;padding:8px 12px;min-width:0}
+textarea{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:10px;padding:8px 12px;min-height:80px;resize:vertical;width:100%}
+.panel{background:var(--hoja);border:1px solid var(--raya);border-radius:18px;padding:22px;min-width:0}
+.ayuda{font-size:.9em;color:var(--tenue)}
+.txt{font-size:1.12em;color:var(--tinta);max-width:44em;margin:.4em 0}
+.historia{border-left:6px solid var(--rio)}
+.res{font-weight:700;margin-top:10px;min-height:1.4em}
+.res.bien{color:var(--verde)} .res.mal{color:var(--rojo)}
+.llego{font-size:.85em;font-weight:700;color:var(--tenue)}
+.llego.si{color:var(--verde)}
+
+/* el camino de pasos */
+.pasos{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.grupo{border:2px solid var(--raya);border-radius:16px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.gtit{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--inf)}
+.gpasos{display:flex;gap:8px;align-items:center}
+.paso{min-width:46px;height:46px;border-radius:999px;border:3px solid var(--raya);background:var(--hoja);color:var(--tinta);font-weight:800;font-size:1.05em;cursor:pointer;padding:0 12px}
+.paso.actual{border-color:var(--violeta);background:var(--violeta);color:var(--hoja)}
+.paso.ok{border-color:var(--verde);color:var(--verde)}
+.paso.ok.actual{background:var(--verde);color:#fff}
+.paso:disabled{opacity:.35;cursor:not-allowed}
+
+/* preguntas */
+.item{margin:16px 0 0}
+.item>p{margin:0 0 8px;color:var(--tinta);font-weight:700;font-size:1.08em}
+.opc{display:flex;flex-wrap:wrap;gap:8px}
+.opc button{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:1.02em;text-align:left}
+.opc button[aria-pressed="true"]{border-color:var(--verde);background:rgba(46,139,87,.12)}
+.opc button.mala{border-color:var(--rojo);background:rgba(200,53,46,.10)}
+.opc button:disabled{cursor:default}
+.si-ent{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.si-ent b{color:var(--tinta)}
+@media (max-width:700px){.si-ent{grid-template-columns:auto 1fr}}
+.cajas{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:10px 0}
+.caja3{flex:1 1 160px;border:2px solid var(--raya);border-radius:14px;padding:12px;text-align:center}
+.caja3 b{display:block;font-family:var(--f-titulo);font-size:1.2em;color:var(--tinta)}
+.flecha{align-self:center;font-size:1.6em;color:var(--tenue);font-weight:800}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;border-top:1px solid var(--raya);padding-top:16px}
+
+/* trabajo con bloques: programa + río */
+.trabajo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start;margin-top:14px}
+@media (max-width:860px){.trabajo{grid-template-columns:1fr}}
+.evento{margin-bottom:16px}
+.cab{display:inline-flex;align-items:center;gap:8px;background:var(--b-entrada);color:#fff;font-weight:700;padding:8px 14px;border-radius:12px 12px 12px 0}
+.cab.siempre{background:var(--b-control)} .cab.empezar{background:var(--b-mate)}
+.cab .x{background:rgba(0,0,0,.22);color:#fff;border:0;border-radius:999px;width:26px;height:26px;cursor:pointer;padding:0}
+.lista{margin-left:14px;border-left:10px solid var(--b-entrada);padding:6px 0 6px 8px;display:flex;flex-direction:column;gap:5px;border-radius:0 0 0 8px}
+.lista.siempre{border-color:var(--b-control)} .lista.empezar{border-color:var(--b-mate)}
+.blk{display:flex;flex-direction:column;gap:5px;align-self:flex-start;max-width:100%}
+.linea{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:.95em;padding:7px 8px 7px 12px;border-radius:7px;align-self:flex-start}
+.linea select,.linea input{background:#fff;color:#1b1b1b;border:0;border-radius:999px;padding:2px 8px;font-weight:700;font-size:1em}
+.linea input{width:4.2em}
+.linea .x{background:rgba(0,0,0,.22);color:#fff;border:0;border-radius:999px;width:26px;height:26px;cursor:pointer;line-height:1;padding:0}
+.salida{background:var(--b-salida)} .control{background:var(--b-control)} .var{background:var(--b-var)} .sensor{background:var(--b-sensor)}
+.sub{margin-left:18px;border-left:8px solid var(--b-sensor);padding:4px 0 4px 8px;display:flex;flex-direction:column;gap:5px}
+.sub.var{border-color:var(--b-var)}
+.sino{color:var(--tenue);font-weight:700;font-size:.85em;margin-left:18px}
+.agregar{align-self:flex-start;border:2px dashed var(--raya);background:none;color:var(--tenue);border-radius:8px;padding:3px 12px;cursor:pointer;font-weight:700;font-size:.85em}
+.agregar:hover,.agregar.activo{border-color:var(--violeta);color:var(--violeta)}
+.paleta{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:2px solid var(--violeta);border-radius:10px;background:var(--papel)}
+.paleta button{border:0;color:#fff;font-weight:700;font-size:.85em;padding:7px 10px;border-radius:7px;cursor:pointer}
+.activa{outline:3px solid #FFD84A;outline-offset:2px}
+.nuevos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+
+.base{background:var(--caja);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.escena-rio{width:100%}
+.escena-rio svg{width:100%;height:auto;display:block;border-radius:14px}
+.tablero{background:#14111f;border:2px solid #3b3550;border-radius:16px;padding:12px 18px;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pz{display:flex;flex-direction:column;align-items:center;gap:6px;color:#cfc8e6;font-family:var(--f-mono);font-size:.8em}
+.luces .luz{width:64px;height:64px;border:4px solid #3b3550}
+.bz{width:64px;height:64px;border-radius:50%;background:#1d1a26;border:4px solid #3b3550;color:#6b6585;display:flex;align-items:center;justify-content:center;padding:12px;transition:box-shadow .05s,color .05s}
+.bz svg{width:100%;height:100%}
+.bz.suena{color:#FFD84A;box-shadow:0 0 0 6px rgba(255,216,74,.35)}
+.base{width:100%}
+
+.luces{display:flex;gap:26px;justify-content:center}
+.luz{width:58px;height:58px;border-radius:50%;background:var(--c);opacity:.18;transition:opacity .05s,box-shadow .05s}
+.luz.on{opacity:1;box-shadow:0 0 22px 6px var(--c)}
+.buzzer{color:#cfc8e6;font-family:var(--f-mono);font-size:.85em}
+.buzzer.suena{color:#FFD84A}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ctrl button{border:2px solid #cfc8e6;background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+.ctrl button[aria-pressed="true"]{background:var(--rio);border-color:var(--rio)}
+.chalecos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:34px}
+.chaleco{width:26px;height:32px;border-radius:6px 6px 4px 4px;background:#F28C28;border:2px solid #b9611a}
+.devolver{width:96px;height:96px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#fff6,#0000 55%),#8d86a6;box-shadow:0 6px 0 #4b4566;cursor:pointer;color:#fff;font-weight:800;font-size:.8em}
+.devolver:active{transform:translateY(5px);box-shadow:0 1px 0 #4b4566}
+.etq{color:#cfc8e6;font-family:var(--f-mono);font-size:.75em;text-align:center}
+.revisar{border-top:1px solid var(--raya);margin-top:14px;padding-top:12px}
+.revisar ul{margin:6px 0 0;padding-left:20px}
+.pista{background:var(--papel);border-left:5px solid var(--inf);border-radius:10px;padding:10px 14px;color:var(--tinta);margin-top:10px}
+
+/* el río para elegir la altura */
+.estaca-opc{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.estaca-opc svg{width:220px;height:auto}
+
+.recibo{border:3px solid var(--verde);border-radius:16px;padding:14px 18px;background:rgba(46,139,87,.10)}
+.recibo h3{color:var(--verde);margin:0 0 4px}
+.lista-fin{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.lista-fin div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--raya);padding:6px 0}
+.puerta input{font-size:1.2em;padding:12px 16px;border:2px solid var(--violeta);min-width:min(100%,320px)}
+
+/* escenas: un dibujo y pocas palabras */
+.escena{display:grid;grid-template-columns:minmax(200px,380px) minmax(0,1fr);gap:28px;align-items:center;margin:6px 0 8px}
+@media (max-width:700px){.escena{grid-template-columns:1fr}}
+.escena .dib svg{width:100%;height:auto;display:block;border-radius:14px}
+.escena .dib img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:14px}
+.frases p{font-size:clamp(18px,1.8vw,23px);font-weight:700;color:var(--tinta);line-height:1.25;margin:.25em 0}
+.meta{background:var(--inf-w);border-radius:14px;padding:12px 18px;margin:8px 0}
+.meta p{font-size:1.25em;color:var(--tinta);margin:.2em 0}
+.pt{display:inline-block;width:.85em;height:.85em;border-radius:50%;vertical-align:-.08em;margin-right:.2em}
+.pistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.pcarta{text-align:left;display:flex;flex-direction:column;gap:6px;border:3px dashed var(--violeta);background:var(--inf-w);border-radius:14px;padding:14px;cursor:pointer;color:var(--tinta);min-height:120px}
+.pcarta.vista{border-style:solid;border-color:var(--raya);background:var(--hoja);cursor:default}
+.pcarta b{font-family:var(--f-titulo);font-size:1.15em}
+.pnum{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--inf)}
+.ptap{color:var(--violeta);font-weight:700;margin-top:auto}
+.ptxt{font-size:1.05em;line-height:1.4}
+.cajah{border:4px solid var(--b-control);border-radius:16px;padding:14px;background:rgba(232,147,12,.08);margin-bottom:10px}
+.cajat{font-family:var(--f-mono);font-size:.78em;letter-spacing:.12em;text-transform:uppercase;color:var(--b-control);margin-bottom:10px;font-weight:700}
+.herr{display:flex;flex-wrap:wrap;gap:10px}
+.herr button{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:12px;padding:12px 18px;font-weight:700;font-size:1.08em;cursor:pointer}
+.herr button[aria-pressed="true"]{border-color:var(--violeta);background:var(--violeta);color:var(--hoja)}
+.herr button:disabled{cursor:default}
+.recursos{display:grid;grid-template-columns:1fr 1fr;gap:20px;border:2px solid var(--raya);border-radius:14px;padding:14px 18px;margin:10px 0}
+@media (max-width:700px){.recursos{grid-template-columns:1fr}}
+.recursos ul{margin:0;padding-left:20px;font-size:1.08em;color:var(--tinta)}
+.kit{display:flex;flex-wrap:wrap;gap:8px}
+.kit span{border:2px solid var(--violeta);border-radius:999px;padding:4px 14px;font-weight:700;color:var(--tinta)}
+.pt.r{background:#E5413A} .pt.v{background:#2FB35E}
+.item>p{font-size:1.2em}
+.item>p.ayuda{font-size:.95em;font-weight:500;color:var(--tenue)}
+.opc button{font-size:1.1em;padding:12px 20px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="rot">1ro · Informática · fortalecimiento</div>
+    <h1>El río Chimehuín</h1>
+    <p class="bajada">En el viaje, el curso navegó el río Chimehuín, en Junín. Ahora sos parte del equipo que diseña dispositivos para la base de rafting.</p>
+  </header>
+
+  <nav class="pasos" id="pasos" aria-label="Los pasos" hidden></nav>
+  <div id="vista"></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const copia=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==='_id'?undefined:v));
+const nombreOk=n=>n.trim().split(/\s+/).filter(w=>w.length>1).length>=2;
+const hoy=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const nuevoId=l=>l+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ================= el buzón ================= */
+// abierta desde la notebook de la profe (buzon-aula.py), manda ahí y no a Google
+const EN_AULA=location.protocol==='http:';
+const URL_BUZON=EN_AULA?'/buzon':'https://script.google.com/macros/s/AKfycbzLxvvU5Nw5Zx1yKyeb9z7WB1b2AQD8x7FcPpFznLSr3K8kImnVx4dNrX1Z0WntVigUjg/exec';
+const K_DAT='pps.datos.v1', K_EST='chimehuin1ro.v1';
+// cada respuesta es una tanda propia: le llega a la profe apenas se contesta.
+// Queda en la compu marcada como no enviada hasta que el envío sale; se reintenta sola.
+function cola(){const a=LS.get(K_DAT,[]);return Array.isArray(a)?a:[]}
+let enviando=false;
+async function enviarPendientes(){
+  if(enviando)return;enviando=true;
+  try{
+    for(const t of cola().filter(t=>t.sala&&t.sala.startsWith('chimehuin')&&!t.enviada)){
+      try{
+        await fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)});
+        const a=cola();const x=a.find(y=>y.id===t.id);if(x){x.enviada=true;LS.set(K_DAT,a)}
+        if(E.mand[t.paso]===t.id){E.ok[t.paso]=true;guardar()}
+      }catch(e){}
+    }
+  }finally{enviando=false;pintarLlego()}
+}
+setInterval(enviarPendientes,20000);
+window.addEventListener('online',enviarPendientes);
+
+function mandar(paso,titulo,ejs){
+  const autos=ejs.filter(x=>x.t==='auto'||x.t==='programa');
+  const t={id:nuevoId('h'),alumno:E.nombre,anio:'1ro',fecha:hoy(),ts:new Date().toISOString(),
+    sala:'chimehuin1ro-'+paso,salaNom:'El río Chimehuín · '+titulo,modo:'practica',
+    total:autos.length,resueltos:autos.filter(x=>x.ok).length,sinAyuda:autos.filter(x=>x.ok1).length,
+    pistas:ejs.reduce((s,x)=>s+(x.p||0),0),salteadas:ejs.filter(x=>x.s).length,
+    seg:Math.round((Date.now()-(E.t0[paso]||Date.now()))/1000),paso,ejs};
+  const a=cola();a.push(t);LS.set(K_DAT,a);
+  E.mand[paso]=t.id;E.ok[paso]=false;guardar();pintarLlego();enviarPendientes();
+}
+function pintarLlego(){
+  const s=document.querySelector('.llego[data-paso]');if(!s)return;
+  const p=s.dataset.paso;
+  if(!E.mand[p]){s.textContent='';s.className='llego';return}
+  const ida=cola().find(t=>t.id===E.mand[p]);
+  if(ida&&ida.enviada){s.textContent='✓ Le llegó a la profe';s.className='llego si'}
+  else{s.textContent='Mandando… (si no hay internet, se manda sola cuando vuelva)';s.className='llego'}
+}
+
+/* ================= estado ================= */
+let E=LS.get(K_EST,null)||{};
+function limpio(){return {nombre:'',paso:0,max:0,r:{},mand:{},ok:{},t0:{},progs:{},int:{},pis:{}}}
+if(!E.r)E=limpio();
+function guardar(){LS.set(K_EST,E)}
+
+/* ================= bloques ================= */
+const NCOLOR=['roja','verde'], COLORES=['#E5413A','#2FB35E'];
+const SONIDOS={corto:[[880,150]],largo:[[440,600]],sirena:[[660,200],[880,200],[660,200],[880,200]]};
+const BLOQUES=[
+  {t:'prender',c:'salida',txt:'prender luz',nuevo:()=>({t:'prender',l:1})},
+  {t:'apagar',c:'salida',txt:'apagar luz',nuevo:()=>({t:'apagar',l:1})},
+  {t:'sonar',c:'salida',txt:'sonar',nuevo:()=>({t:'sonar',s:'sirena'})},
+  {t:'esperar',c:'control',txt:'esperar',nuevo:()=>({t:'esperar',n:1})},
+  {t:'sitapado',c:'sensor',txt:'si el agua tapa el sensor… si no…',nuevo:()=>({t:'sitapado',si:[],no:[]})},
+  {t:'sumar',c:'var',txt:'sumar 1 al contador',nuevo:()=>({t:'sumar'}),v:1},
+  {t:'cero',c:'var',txt:'volver el contador a 0',nuevo:()=>({t:'cero'}),v:1},
+  {t:'sicont',c:'var',txt:'si el contador es… si no…',nuevo:()=>({t:'sicont',n:3,si:[],no:[]}),v:1},
+];
+const POR_T=Object.fromEntries(BLOQUES.map(b=>[b.t,b]));
+const EVENTOS=[
+  {k:'empezar',cls:'empezar',txt:'al encender',fija:true},
+  {k:'siempre',cls:'siempre',txt:'siempre, una y otra vez'},
+  {k:'boton',cls:'',txt:'cuando aprietan el botón'},
+];
+
+// el programa contado en palabras, para la planilla
+function enPalabras(pr){
+  const paso=p=>{switch(p.t){
+    case 'prender':return 'prender '+NCOLOR[p.l-1];case 'apagar':return 'apagar '+NCOLOR[p.l-1];
+    case 'sonar':return 'sonar '+p.s;case 'esperar':return 'esperar '+p.n+' s';
+    case 'sitapado':return 'si tapa el sensor ['+lista(p.si)+'] si no ['+lista(p.no)+']';
+    case 'sumar':return 'contador +1';case 'cero':return 'contador = 0';
+    case 'sicont':return 'si contador es '+p.n+' ['+lista(p.si)+'] si no ['+lista(p.no)+']';}};
+  const lista=l=>(l||[]).map(paso).join('; ');
+  return EVENTOS.filter(ev=>pr[ev.k]&&(pr[ev.k].length||ev.k!=='empezar')).map(ev=>ev.txt.toUpperCase()+': '+(lista(pr[ev.k])||'(nada)')).join(' | ')||'(vacío)';
+}
+
+let prog=null, destino=null, conVar=false, alCambiar=()=>{};
+function selLuz(p){const s=el('select');NCOLOR.forEach((n,i)=>{const o=el('option',null,n);o.value=i+1;s.append(o)});s.value=p.l;s.onchange=()=>{p.l=+s.value;cambio()};return s}
+function numero(p,k,min,max,paso){const i=el('input');i.type='number';i.min=min;i.max=max;i.step=paso;i.value=p[k];i.onchange=()=>{let v=parseFloat(i.value);if(isNaN(v))v=min;v=Math.max(min,Math.min(max,v));p[k]=v;i.value=v;cambio()};return i}
+const sp=s=>el('span',null,s);
+function dibujarPaso(p,lista,idx){
+  const b=POR_T[p.t],caja=el('div','blk'),li=el('div','linea '+b.c);
+  li.dataset.id=p._id=p._id||Math.random().toString(36).slice(2);
+  switch(p.t){
+    case 'prender':li.append(sp('prender luz'),selLuz(p));break;
+    case 'apagar':li.append(sp('apagar luz'),selLuz(p));break;
+    case 'sonar':{li.append(sp('sonar'));const s=el('select');Object.keys(SONIDOS).forEach(v=>s.append(el('option',null,v)));s.value=p.s;s.onchange=()=>{p.s=s.value;cambio()};li.append(s);break}
+    case 'esperar':li.append(sp('esperar'),numero(p,'n',0.5,30,0.5),sp('segundos'));break;
+    case 'sitapado':li.append(sp('si el agua tapa el sensor'));break;
+    case 'sumar':li.append(sp('sumar 1 al contador'));break;
+    case 'cero':li.append(sp('volver el contador a 0'));break;
+    case 'sicont':li.append(sp('si el contador es'),numero(p,'n',1,50,1));break;
+  }
+  const x=el('button','x','✕');x.title='Sacar este bloque';x.setAttribute('aria-label','Sacar este bloque');
+  x.onclick=()=>{lista.splice(idx,1);cambio()};li.append(x);caja.append(li);
+  if(p.si){const cls='sub '+(b.c==='var'?'var':'');caja.append(dibujarLista(p.si,cls),el('div','sino','si no'),dibujarLista(p.no,cls))}
+  return caja;
+}
+function dibujarLista(lista,cls){
+  const d=el('div',cls);lista.forEach((p,i)=>d.append(dibujarPaso(p,lista,i)));
+  const a=el('button','agregar'+(destino===lista?' activo':''),'+ agregar');a.type='button';
+  a.onclick=()=>{destino=destino===lista?null:lista;dibujarProg()};d.append(a);
+  if(destino===lista){const pal=el('div','paleta');
+    BLOQUES.filter(b=>conVar||!b.v).forEach(b=>{const bt=el('button',b.c,b.txt);bt.type='button';bt.onclick=()=>{lista.push(b.nuevo());destino=null;cambio()};pal.append(bt)});
+    d.append(pal)}
+  return d;
+}
+function dibujarProg(){
+  const PG=$('programa');if(!PG)return;PG.innerHTML='';
+  for(const ev of EVENTOS){
+    if(!prog[ev.k]){if(ev.fija)prog[ev.k]=[];else continue}
+    const e=el('div','evento'),c=el('div','cab '+ev.cls);c.append(sp(ev.txt));
+    if(!ev.fija){const x=el('button','x','✕');x.setAttribute('aria-label','Sacar '+ev.txt);x.onclick=()=>{delete prog[ev.k];cambio()};c.append(x)}
+    e.append(c,dibujarLista(prog[ev.k],'lista '+ev.cls));PG.append(e);
+  }
+  const N=$('nuevos');N.innerHTML='';
+  EVENTOS.filter(ev=>!prog[ev.k]).forEach(ev=>{const b=el('button','btn','+ '+ev.txt);b.type='button';b.onclick=()=>{prog[ev.k]=[];cambio()};N.append(b)});
+}
+function cambio(){alCambiar();dibujarProg()}
+
+/* ================= correr en el papel (para corregir) ================= */
+// tiempo simulado: «esperar» y «sonar» hacen pasar el tiempo; el sensor depende del tiempo.
+const durSon=s=>SONIDOS[s].reduce((a,[,ms])=>a+ms,0)/1000;
+function maquina(pr,tapadoEn){
+  const S={L:[0,0],sono:false,t:0,c:0,rojaAlguna:false,sonoAlguna:false};
+  function run(l){for(const p of l||[])switch(p.t){
+    case 'prender':S.L[p.l-1]=1;if(p.l===1)S.rojaAlguna=true;break;
+    case 'apagar':S.L[p.l-1]=0;break;
+    case 'sonar':S.sono=S.sonoAlguna=true;S.t+=durSon(p.s);break;
+    case 'esperar':S.t+=p.n;break;
+    case 'sitapado':run(tapadoEn(S.t)?p.si:p.no);break;
+    case 'sumar':S.c++;break;case 'cero':S.c=0;break;
+    case 'sicont':run(S.c===p.n?p.si:p.no);break;}}
+  return {S,run};
+}
+// corre «al encender» y «siempre» hasta el segundo T; foto = el estado en ese momento
+function correrHasta(pr,tapadoEn,T){
+  const {S,run}=maquina(pr,tapadoEn);run(pr.empezar);let n=0;
+  while(S.t<T&&n++<3000){S.sono=false;run(pr.siempre);S.t+=0.02}
+  return S;
+}
+const tiene=(pr,t)=>JSON.stringify(pr).includes(`"t":"${t}"`);
+
+function revisarRio(pr){
+  const mal=[];
+  if(!pr.siempre)mal.push('Armalo adentro de «siempre»: tiene que mirar el río todo el tiempo.');
+  else if(!pr.siempre.length)mal.push('«Siempre» está vacío. Empezá por «si el agua tapa el sensor».');
+  else if(!tiene({x:pr.siempre},'sitapado'))mal.push('Falta la pregunta: «si el agua tapa el sensor».');
+  if(mal.length)return mal;
+  const crece=correrHasta(pr,()=>true,8), calmo=correrHasta(pr,()=>false,8), baja=correrHasta(pr,t=>t<3,10);
+  if(!crece.L[0])mal.push('Río crecido: no se prende la roja.');
+  if(crece.L[1])mal.push('Río crecido: sigue la verde prendida.');
+  if(!crece.sonoAlguna)mal.push('Río crecido: no suena.');
+  if(!calmo.L[1])mal.push('Río tranquilo: no se prende la verde.');
+  if(calmo.sonoAlguna||calmo.L[0])mal.push('Río tranquilo: avisa igual.');
+  if(!mal.length&&(baja.L[0]||!baja.L[1]))mal.push('El río bajó y la roja sigue prendida.');
+  return mal;
+}
+function revisarOla(pr){
+  const mal=revisarRio(pr);if(mal.length)return mal;
+  // la ola: tapa el sensor un segundo, en el segundo 2
+  const ola=correrHasta(pr,t=>t>=2&&t<3,12);
+  if(ola.rojaAlguna||ola.sonoAlguna)mal.push('Salpicó una ola y avisó igual. Que espere y vuelva a mirar.');
+  const crece=correrHasta(pr,t=>t>=2,14);
+  if(!crece.L[0]||!crece.sonoAlguna)mal.push('Ahora el río crecido no avisa. Si sigue tapado, que avise.');
+  return mal;
+}
+const N_CHAL=6;
+function revisarChalecos(pr){
+  const mal=[];
+  if(!pr.boton)return ['Falta «cuando aprietan el botón».'];
+  if(!tiene({x:pr.boton},'sumar'))mal.push('Falta contar cada chaleco: «sumar 1 al contador».');
+  if(!tiene({x:pr.boton},'sicont'))mal.push('Falta la pregunta: «si el contador es…».');
+  if(mal.length)return mal;
+  const {S,run}=maquina(pr,()=>false);run(pr.empezar);
+  const fotos=[];
+  for(let k=1;k<=N_CHAL;k++){run(pr.boton);fotos.push([...S.L])}
+  const antes=fotos[N_CHAL-2],fin=fotos[N_CHAL-1];
+  if(antes[1])mal.push(`Con ${N_CHAL-1} ya se prende la verde. Mirá el número.`);
+  if(!fin[1])mal.push(`Con los ${N_CHAL} no se prende la verde.`);
+  else if(!antes[1]&&!antes[0])mal.push('Mientras faltan, tiene que estar la roja. Prendela al encender.');
+  if(fin[0])mal.push('Volvieron todos y la roja sigue prendida.');
+  return mal;
+}
+
+/* ================= el río en pantalla (para probar) ================= */
+let corriendo=0, crecido=false, salpica=false, apretado=false, contador=0, audio=null, devueltos=0;
+const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+async function espera(ms,id){const fin=Date.now()+ms;while(Date.now()<fin){if(id!==corriendo)throw 'apagado';await dormir(Math.min(20,fin-Date.now()))}}
+function pitar(f,ms){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+ms/1000)}catch(e){}
+  const b=$('buzzer');if(b){b.classList.add('suena');setTimeout(()=>b.classList.remove('suena'),ms)}}
+function luz(i,on){const l=document.querySelectorAll('.luz')[i];if(l)l.classList.toggle('on',on)}
+function marcar(p,on){const e=document.querySelector(`.linea[data-id="${p._id}"]`);if(e)e.classList.toggle('activa',on)}
+async function correr(l,id){for(const p of l||[]){if(id!==corriendo)throw 'apagado';marcar(p,true);
+  switch(p.t){
+    case 'prender':luz(p.l-1,true);break;case 'apagar':luz(p.l-1,false);break;
+    case 'sonar':for(const [f,ms] of SONIDOS[p.s]){pitar(f,ms);await espera(ms,id)}break;
+    case 'esperar':await espera(p.n*1000,id);break;
+    case 'sitapado':marcar(p,false);await correr((crecido||salpica)?p.si:p.no,id);break;
+    case 'sumar':contador++;break;case 'cero':contador=0;break;
+    case 'sicont':marcar(p,false);await correr(contador===p.n?p.si:p.no,id);break;}
+  marcar(p,false)}}
+async function encender(){
+  apagar();const id=corriendo=Date.now();contador=0;apretado=false;devueltos=0;pintarChalecos();
+  $('estado').textContent='Encendido';
+  try{await correr(prog.empezar,id);
+    while(id===corriendo){
+      if(prog.siempre)await correr(prog.siempre,id);
+      if(prog.boton&&apretado){apretado=false;await correr(prog.boton,id)}
+      await espera(15,id)}
+  }catch(e){if(e!=='apagado')throw e}
+}
+function apagar(){corriendo=0;[0,1].forEach(i=>luz(i,false));document.querySelectorAll('.linea.activa').forEach(e=>e.classList.remove('activa'));const s=$('estado');if(s)s.textContent=''}
+function pintarRio(){
+  const w=$('agua');if(!w)return;w.style.transform=`translateY(${crecido?120:222}px)`;
+  $('gotas').style.opacity=salpica?1:0;
+  $('sens').setAttribute('fill',(crecido||salpica)?'#E5413A':'#FFD84A');
+  const b=$('b-crece');if(b){b.setAttribute('aria-pressed',crecido);b.textContent=crecido?'Bajar el río':'Que crezca el río'}
+}
+function pintarChalecos(){const c=$('chal');if(!c)return;c.innerHTML='';for(let i=0;i<devueltos;i++)c.append(el('div','chaleco'))}
+
+function panelRio(conBoton){
+  const s=el('section','base');s.setAttribute('aria-label','La base de rafting');
+  s.innerHTML=`<div class="escena-rio"><svg viewBox="0 0 400 300" aria-hidden="true">
+      <defs>
+        <linearGradient id="aguaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa3cf" stop-opacity=".62"/><stop offset="1" stop-color="#1d5f86" stop-opacity=".8"/></linearGradient>
+        <linearGradient id="madera" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e5232"/><stop offset=".5" stop-color="#a07a4c"/><stop offset="1" stop-color="#5e4529"/></linearGradient>
+        <pattern id="ola" width="40" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 q10 -7 20 0 t20 0 V14 H0Z" fill="#cfe9f7" fill-opacity=".55"/></pattern>
+      </defs>
+      <image href="img/chimehuin-rio.jpg" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="296" y="40" width="16" height="260" rx="3" fill="url(#madera)" stroke="#3b2a1a" stroke-width="1.5"/>
+      <g stroke="#fff" stroke-width="3"><path d="M292 170h24M292 200h24M292 230h24"/></g>
+      <path d="M322 150 C356 150 360 70 400 58" stroke="#1d1a26" stroke-width="3.5" fill="none"/>
+      <rect x="282" y="138" width="44" height="26" rx="4" fill="#1f7a46" stroke="#0e3d22" stroke-width="2"/>
+      <rect x="288" y="144" width="18" height="14" rx="2" fill="#d9d9d9"/>
+      <circle id="sens" cx="316" cy="151" r="4.5" fill="#FFD84A"/>
+      <g font-family="Manrope,sans-serif" font-weight="800" font-size="13" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">
+        <text x="222" y="186">sensor</text><text x="330" y="46">a la base</text></g>
+      <path d="M262 174 L284 160" stroke="#fff" stroke-width="2.5"/>
+      <g id="agua" style="transition:transform 1.2s ease-in-out;transform:translateY(222px)">
+        <rect x="-40" y="6" width="480" height="300" fill="url(#aguaG)"/>
+        <rect x="-40" y="0" width="480" height="14" fill="url(#ola)"><animate attributeName="x" from="-40" to="0" dur="1.6s" repeatCount="indefinite"/></rect>
+      </g>
+      <g id="gotas" style="opacity:0;transition:opacity .15s"><path d="M200 230 q40 -110 96 -82" stroke="#e8f6ff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".85"/>
+        <g fill="#e8f6ff"><circle cx="280" cy="132" r="6"/><circle cx="318" cy="126" r="5"/><circle cx="300" cy="118" r="4"/><circle cx="330" cy="146" r="5"/><circle cx="270" cy="150" r="4"/></g></g>
+    </svg></div>
+    <div class="tablero"><div class="rot" style="color:#cfc8e6">En la base</div>
+      <div class="luces"><div class="pz"><div class="luz" style="--c:${COLORES[0]}"></div><span>luz roja</span></div><div class="pz"><div class="luz" style="--c:${COLORES[1]}"></div><span>luz verde</span></div><div class="pz"><div class="bz" id="buzzer"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h7l9-8v26l-9-8H7z"/><path d="M30 18c3 3.5 3 8.5 0 12M35 13c6 6 6 16 0 22"/></svg></div><span>buzzer</span></div></div></div>`;
+  const c=el('div','ctrl');
+  if(!conBoton){
+    const b1=el('button',null,'Que crezca el río');b1.id='b-crece';b1.type='button';b1.onclick=()=>{crecido=!crecido;pintarRio()};
+    const b2=el('button',null,'Salpica una ola');b2.type='button';b2.onclick=()=>{salpica=true;pintarRio();setTimeout(()=>{salpica=false;pintarRio()},1000)};
+    c.append(b1,b2);s.append(c);
+  }else{
+    s.querySelector('.escena-rio').remove();
+    const ch=el('div','chalecos');ch.id='chal';
+    const bt=el('button','devolver','Devolver un chaleco');bt.type='button';
+    bt.onclick=()=>{if(corriendo){apretado=true;devueltos++;pintarChalecos()}};
+    s.append(ch,bt,el('div','etq','el botón del poste'));
+  }
+  const f=el('div','fila');f.style.justifyContent='center';
+  const on=el('button','btn lleno','▶ Encender');on.type='button';on.onclick=encender;
+  const off=el('button','btn','■ Apagar');off.type='button';off.onclick=apagar;
+  const st=el('span','etq');st.id='estado';
+  f.append(on,off,st);s.append(f);
+  setTimeout(pintarRio,0);
+  return s;
+}
+
+/* ================= los pasos ================= */
+const MAL_ROJO=b=>{b.classList.add('mala');setTimeout(()=>b.classList.remove('mala'),700)};
+// las preguntas aparecen de a una: la siguiente se destapa cuando la anterior quedó bien
+function destapar(it){let n=it.nextElementSibling;while(n){if(n.classList.contains('item')){n.hidden=false;if(n.dataset.ok!=='1')break}n=n.nextElementSibling}}
+// una pregunta de opción que se corrige sola. Guarda intentos y si salió al primero.
+function opcion(cont,clave,preg,ops,ok,despues){
+  const it=el('div','item');it.append(el('p',null,preg));const o=el('div','opc');
+  const r=E.r[clave]||(E.r[clave]={i:0,ok:false,elegida:null});
+  if(cont._bloq)it.hidden=true; if(!r.ok)cont._bloq=true; it.dataset.ok=r.ok?'1':'';
+  const res=el('p','res');
+  ops.forEach((t,k)=>{const b=el('button',null,t);b.type='button';
+    if(r.ok&&k===ok){b.setAttribute('aria-pressed','true')}
+    b.disabled=r.ok;
+    b.onclick=()=>{r.i++;r.elegida=t;
+      if(k===ok){r.ok=true;r.ok1=r.i===1;guardar();o.querySelectorAll('button').forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');res.className='res bien';res.textContent='✓ '+(despues||'¡Sí!');it.dataset.ok='1';destapar(it)}
+      else{guardar();MAL_ROJO(b);res.className='res mal';res.textContent='Mmm, no. Probá otra.'}};
+    o.append(b)});
+  if(r.ok){res.className='res bien';res.textContent='✓ '+(despues||'¡Sí!')}
+  it.append(o,res);cont.append(it);
+  return ()=>({c:preg,t:'auto',q:r.ok?ops[ok]:(r.elegida||'(no respondió)'),i:r.i,ok:!!r.ok,ok1:!!r.ok1,p:0,s:!r.ok,sg:0});
+}
+function texto(cont,clave,preg,ayuda,ph){
+  const it=el('label','item');it.style.display='block';it.append(el('p',null,preg));
+  if(cont._bloq)it.hidden=true; it.dataset.ok='1';
+  if(ayuda)it.append(el('p','ayuda',ayuda));
+  const t=el('textarea');t.placeholder=ph||'';t.value=E.r[clave]||'';t.oninput=()=>{E.r[clave]=t.value;guardar()};
+  it.append(t);cont.append(it);
+  return ()=>{const v=(E.r[clave]||'').trim();return {c:preg,t:'texto',q:v||'(sin responder)',i:1,ok:!!v,ok1:!!v,p:0,s:!v,sg:0}};
+}
+// una escena: el dibujo y dos o tres frases cortas
+function escena(cont,svg,frases){
+  const e=el('div','escena');const d=el('div','dib');d.innerHTML=svg;const f=el('div','frases');
+  frases.forEach(x=>{const p=el('p');p.innerHTML=x;f.append(p)});e.append(d,f);cont.append(e);
+}
+const FOTO=(n,alt)=>`<img src="img/chimehuin-${n}.jpg" alt="${alt}">`;
+const PT=c=>`<span class="pt ${c}"></span>`;
+const PROG_INICIO={
+  rio:()=>({empezar:[],siempre:[]}),
+  ola:()=>copia(E.progs.rio||{empezar:[],siempre:[]}),
+  chal:()=>({empezar:[],boton:[]}),
+};
+const PISTAS={
+  rio:['Adentro de «siempre», poné «si el agua tapa el sensor».','En el «sí»: prender la roja, apagar la verde, sonar. En el «si no»: prender la verde, apagar la roja.'],
+  ola:['La ola tapa el sensor un segundo. El río crecido lo tapa y se queda.','En el «sí»: primero «esperar 2 segundos». Después, otra vez «si el agua tapa el sensor». Recién ahí, roja y sonar.'],
+  chal:['«Cuando aprietan el botón»: «sumar 1 al contador». Después, «si el contador es '+N_CHAL+'».','Al encender: contador a 0 y prender la roja. Cuando llega a '+N_CHAL+': apagar la roja y prender la verde.'],
+};
+const REVISA={rio:revisarRio,ola:revisarOla,chal:revisarChalecos};
+// un paso de armar el programa: editor + río + comprobar
+function armar(cont,k,conV,conBoton){
+  conVar=conV;destino=null;
+  prog=E.progs[k]?copia(E.progs[k]):PROG_INICIO[k]();
+  alCambiar=()=>{E.progs[k]=copia(prog);guardar()};
+  crecido=false;salpica=false;
+  const tr=el('div','trabajo');
+  const izq=el('section');izq.append(el('h3',null,'El programa'),el('p','ayuda','Tocá «+ agregar» para poner un bloque.'));
+  const pg=el('div');pg.id='programa';const nv=el('div','nuevos');nv.id='nuevos';izq.append(pg,nv);
+  const der=el('div');der.append(el('h3',null,'Probalo'),panelRio(conBoton));
+  tr.append(izq,der);cont.append(tr);
+  const s=E.int[k]||(E.int[k]={i:0,ok:false});
+  const rv=el('div','revisar'),f=el('div','fila');
+  const bc=el('button','btn lleno grande','¿Anda? Comprobar');bc.type='button';
+  const bp=el('button','btn','Una pista');bp.type='button';
+  f.append(bc,bp);const out=el('div');const pis=el('div');rv.append(f,out,pis);cont.append(rv);
+  const mostrarPistas=()=>{pis.innerHTML='';for(let i=0;i<(E.pis[k]||0);i++)pis.append(el('div','pista',PISTAS[k][i]));bp.hidden=(E.pis[k]||0)>=PISTAS[k].length||s.ok};
+  const mostrar=mal=>{out.innerHTML='';if(s.ok){out.append(el('p','res bien','✓ ¡Anda!'));bp.hidden=true;return}
+    if(!mal)return;out.append(el('p','res mal','Todavía no:'));const ul=el('ul');mal.slice(0,1).forEach(m=>ul.append(el('li',null,m)));out.append(ul)};
+  bc.onclick=()=>{apagar();const mal=REVISA[k](prog);
+    if(!s.ok){s.i++;s.ok=!mal.length;s.ok1=s.ok&&s.i===1&&!(E.pis[k]);s.pg=enPalabras(prog)}
+    guardar();mostrar(mal);
+    // cada comprobación le llega a la profe: así ve los intentos y en qué se trabó
+    mandar(E.paso,PASOS[E.paso].t,[progEj(k,mal)]);
+  };
+  bp.onclick=()=>{E.pis[k]=(E.pis[k]||0)+1;guardar();mostrarPistas()};
+  mostrarPistas();mostrar(null);dibujarProg();
+  return ()=>progEj(k,s.ok?[]:REVISA[k](prog));
+}
+function progEj(k,mal){
+  const s=E.int[k]||{i:0};const pr=E.progs[k]||PROG_INICIO[k]();
+  return {c:{rio:'Programa · el río crece',ola:'Programa · la ola (bug)',chal:'Programa · los chalecos'}[k],t:'programa',
+    q:enPalabras(pr)+(mal.length?'  ⟶ FALTA: '+mal[0]:'  ⟶ ANDA'),i:s.i||0,ok:!!s.ok,ok1:!!s.ok1,p:E.pis[k]||0,s:!s.ok,sg:0};
+}
+// investigar el lugar: pistas que se destapan tocándolas. Hasta destaparlas todas, no sigue.
+function pistas(cont,clave,lista){
+  const it=el('div','item');it.append(el('p',null,'Investigá el lugar. Tocá cada pista.'));
+  const vistas=E.r[clave]||(E.r[clave]=[]);
+  if(cont._bloq)it.hidden=true; const todas=()=>lista.every((_,i)=>vistas.includes(i));
+  if(!todas())cont._bloq=true; it.dataset.ok=todas()?'1':'';
+  const g=el('div','pistas');
+  lista.forEach(([tit,txt],i)=>{const b=el('button','pcarta');b.type='button';
+    const pinta=()=>{b.innerHTML='';const v=vistas.includes(i);b.classList.toggle('vista',v);
+      b.append(el('span','pnum','Pista '+(i+1)),el('b',null,tit));if(v)b.append(el('span','ptxt',txt));else b.append(el('span','ptap','tocá para ver'))};
+    b.onclick=()=>{if(!vistas.includes(i)){vistas.push(i);guardar();pinta();if(todas()&&it.dataset.ok!=='1'){it.dataset.ok='1';destapar(it)}}};
+    pinta();g.append(b)});
+  it.append(g);cont.append(it);
+  return ()=>({c:'Pistas que investigó',t:'texto',q:vistas.length+' de '+lista.length,i:1,ok:todas(),ok1:todas(),p:0,s:!vistas.length,sg:0});
+}
+// la caja de herramientas: elige lo que usaría. Se corrige: tiene que estar lo necesario.
+function caja(cont,clave,herr,revisa){
+  const it=el('div','item');it.append(el('p',null,'Abrí tu caja de herramientas. ¿Qué vas a usar? Elegí todo lo que haga falta.'));
+  const r=E.r[clave]||(E.r[clave]={i:0,ok:false,sel:[]});
+  if(cont._bloq)it.hidden=true; if(!r.ok)cont._bloq=true; it.dataset.ok=r.ok?'1':'';
+  const bx=el('div','cajah');const g=el('div','herr');
+  herr.forEach(h=>{const b=el('button',null,h);b.type='button';b.setAttribute('aria-pressed',r.sel.includes(h));b.disabled=r.ok;
+    b.onclick=()=>{const k=r.sel.indexOf(h);if(k<0)r.sel.push(h);else r.sel.splice(k,1);b.setAttribute('aria-pressed',k<0);guardar()};g.append(b)});
+  bx.append(el('div','cajat','Tu caja de herramientas'),g);
+  const ok=el('button','btn lleno','Listo, uso estas');ok.type='button';ok.hidden=r.ok;
+  const res=el('p','res');
+  ok.onclick=()=>{r.i++;const mal=revisa(r.sel);
+    if(!mal){r.ok=true;r.ok1=r.i===1;guardar();g.querySelectorAll('button').forEach(x=>x.disabled=true);ok.hidden=true;res.className='res bien';res.textContent='✓ ¡Con eso alcanza!';it.dataset.ok='1';destapar(it)}
+    else{guardar();res.className='res mal';res.textContent=mal}};
+  if(r.ok){res.className='res bien';res.textContent='✓ ¡Con eso alcanza!'}
+  it.append(bx,ok,res);cont.append(it);
+  return ()=>({c:'Caja de herramientas: qué eligió',t:'auto',q:r.sel.join(', ')||'(nada)',i:r.i,ok:!!r.ok,ok1:!!r.ok1,p:0,s:!r.ok,sg:0});
+}
+const HERR=['la placa','un sensor','un botón','una luz roja','una luz verde','un buzzer','la compu','cables'];
+// (ya no se usa) lo que tienen para trabajar
+function recursos(cont,chal){
+  const r=el('div','recursos');
+  const a=el('div');a.append(el('h3',null,'En la base hay'));const k=el('div','kit');
+  ['una placa','un sensor','un botón','una luz roja','una luz verde','un buzzer'].forEach(x=>k.append(el('span',null,x)));a.append(k);
+  const b=el('div');b.append(el('h3',null,chal?'Lo que se sabe':'Lo que se sabe del río'));const ul=el('ul');
+  (chal?['Los chalecos se devuelven en un poste, a la salida del río.','Cada persona devuelve uno.','Quienes guían están en la base, no en el poste.']
+       :['En la orilla hay una estaca clavada, con marcas.','Cuando el río crece, el agua sube por la estaca.','La base queda lejos de la orilla.']).forEach(x=>ul.append(el('li',null,x)));
+  b.append(ul);r.append(a,b);cont.append(r);
+}
+function meta(cont,filas){const m=el('div','meta');filas.forEach(x=>{const p=el('p');p.innerHTML=x;m.append(p)});cont.append(m)}
+
+const PASOS=[
+  {t:'En el bote',g:'El río',f(c){
+    escena(c,FOTO('bote','Un bote de rafting en los rápidos del Chimehuín'),['Primer día en la base de rafting.','En el bote, quien guía da las órdenes: «¡adelante!», «¡atrás!», «¡adentro!».','Cada orden tiene <b>su momento</b>: se dice cuando pasa algo en el río.']);
+    const it=el('div','item');it.append(el('p',null,'Escribí dos órdenes y cuándo se dicen.'),el('p','ayuda','Por ejemplo: si viene un rápido, entonces todos reman adelante. ¿No fuiste al viaje? Imaginá un río con piedras.'));
+    const fila=(n)=>{const g=el('div','si-ent');
+      const a=el('input');a.type='text';a.placeholder=n?'alguien se cae al agua':'viene un rápido';a.value=E.r['g'+n+'a']||'';a.oninput=()=>{E.r['g'+n+'a']=a.value;guardar()};
+      const b=el('input');b.type='text';b.placeholder=n?'…':'todos reman adelante';b.value=E.r['g'+n+'b']||'';b.oninput=()=>{E.r['g'+n+'b']=b.value;guardar()};
+      a.setAttribute('aria-label','Si…');b.setAttribute('aria-label','entonces…');
+      g.append(el('b',null,'Si'),a,el('b',null,'entonces'),b);return g};
+    it.append(fila(0),fila(1));c.append(it);
+    return ()=>[0,1].map(n=>{const a=(E.r['g'+n+'a']||'').trim(),b=(E.r['g'+n+'b']||'').trim();const v=a||b?`Si ${a||'…'}, entonces ${b||'…'}`:'';
+      return {c:'Orden '+(n+1)+' en el bote (si… entonces…)',t:'texto',q:v||'(sin responder)',i:1,ok:!!(a&&b),ok1:!!(a&&b),p:0,s:!v,sg:0}});
+  }},
+  {t:'Investigar el río',g:'El río',f(c){
+    escena(c,FOTO('rio','El Chimehuín con rápidos'),['Para diseñar un dispositivo, primero hay que <b>investigar el lugar</b>, como en una investigación de detectives.','La base de rafting quiere saber cuándo se puede navegar y cuándo no.']);
+    const q=[
+      pistas(c,'pis-rio',[
+        ['El cuaderno de la base','«Martes: llovió fuerte en la cordillera. A las 4 de la tarde el río creció y hubo que sacar los botes del agua.»'],
+        ['La orilla','Hay una estaca clavada en el agua, con marcas pintadas. Cuando el río crece, el agua tapa las marcas de abajo.'],
+        ['Quien guía','«Desde la base no se ve el río. Para saber cómo está, alguien tiene que caminar hasta la orilla.»'],
+        ['El pronóstico','Esta semana: lluvia en la cordillera.'],
+      ]),
+      opcion(c,'d-avisar','Con lo que investigaste: ¿qué tendría que avisar el dispositivo?',['Que llueve en la ciudad','Que el río creció','Cuántos botes hay'],1,'Eso es lo que la base necesita saber.'),
+      caja(c,'caja-rio',HERR,sel=>{const t=x=>sel.includes(x);
+        if(!t('un sensor'))return '¿Cómo se entera de que el agua subió? Falta algo que mida.';
+        if(!t('la placa'))return '¿Quién decide qué hacer? Falta la placa: es el cerebro del dispositivo.';
+        if(!t('una luz roja')&&!t('un buzzer'))return '¿Cómo se enteran en la base? Falta algo que avise.';
+        return null}),
+      opcion(c,'d-donde','¿Dónde ponés el sensor?',['En el bote','Adentro de la base','En la estaca de la orilla'],2,'Ahí, cuando el río crece, el agua lo tapa.'),
+      opcion(c,'d-decide','¿Qué decide la placa?',['Quién rema','Si se sale o no','Qué bote va primero'],1,'Decide con una regla: si el agua tapa el sensor…'),
+      opcion(c,'es-sens','El sensor es…',['Entrada','Salida'],0,'Entrada: le trae información a la placa.'),
+      opcion(c,'es-buzz','El buzzer es…',['Entrada','Salida'],1,'Salida: la placa lo usa para avisar.'),
+    ];
+    return ()=>q.map(f=>f());
+  }},
+  {t:'El programa',g:'El río',f(c){
+    c.append(el('p','txt','Ahora, el programa que va adentro del dispositivo. Lo que investigaste en el paso 2:'));
+    meta(c,[PT('r')+' El agua tapa el sensor → <b>luz roja y suena</b>: no se sale',PT('v')+' El agua no llega → <b>luz verde</b>: se sale']);
+    c.append(el('p','ayuda','Probalo con los botones del río: hacé que crezca y que baje.'));
+    return armar(c,'rio',false,false);
+  }},
+  {t:'¿A qué altura?',g:'El río',f(c){
+    const w=el('div','escena');
+    w.innerHTML=`<div class="dib"><svg viewBox="0 0 220 200" aria-hidden="true"><rect width="220" height="200" fill="#1b2a3a" rx="12"/>
+      <rect x="100" y="10" width="12" height="190" fill="#8a6a43"/>
+      <g stroke="#e8dcc6" stroke-width="2"><path d="M92 30h28M92 110h28M92 140h28"/></g>
+      <g fill="#e8dcc6" font-family="DM Mono,monospace" font-size="13" font-weight="500"><text x="126" y="35">A · 1 metro</text><text x="126" y="115">B · 30 cm</text><text x="126" y="145">C · 5 cm</text></g>
+      <rect x="0" y="150" width="220" height="50" fill="#2F7FB5"/><text x="8" y="178" fill="#fff" font-size="12" font-family="DM Mono,monospace">el agua hoy</text></svg></div>
+      <div class="frases"><p>Hoy el agua está tranquila, a la altura del dibujo.</p><p>Quienes guían saben que con <b>30 cm más</b> ya es peligroso.</p><p>¿En qué marca ponés el sensor?</p></div>`;
+    c.append(w);
+    const q=[
+      opcion(c,'alt','El sensor va en…',['A · 1 metro','B · 30 cm','C · 5 cm'],1,'Ese número es el umbral.'),
+      opcion(c,'alt-c','Si va en la C (5 cm)…',['Avisa todo el tiempo','No avisa nunca','Avisa tarde'],0,'Y al final nadie le hace caso.'),
+      opcion(c,'alt-a','Si va en la A (1 metro)…',['Avisa todo el tiempo','Avisa tarde','Avisa justo'],1,'Cuando llega ahí, ya es peligroso.'),
+    ];
+    return ()=>q.map(f=>f());
+  }},
+  {t:'La ola',g:'Si seguís',f(c){
+    escena(c,FOTO('ola','El agua del río salpicando'),['Una semana después, el dispositivo ya está en la orilla.','Una mañana, con el río tranquilo, una ola chocó contra una piedra y salpicó el sensor.','Fue un segundo… <b>¡y sonó la alarma!</b> Ese día se suspendió la salida.']);
+    meta(c,['Arreglá el programa: que <b>una ola no lo engañe</b>, pero que si el río crece, avise igual.']);
+    c.append(el('p','ayuda','Probá «Salpica una ola» y «Que crezca el río».'));
+    const fx=armar(c,'ola',false,false);
+    const t=texto(c,'ola-txt','¿Qué le cambiaste?','Opcional.');
+    return ()=>[fx(),t()];
+  }},
+  {t:'Los chalecos',g:'Si seguís',f(c){
+    escena(c,FOTO('chalecos','Personas con chalecos salvavidas en el bote'),['Al terminar la bajada, cada persona devuelve el chaleco salvavidas.','Un día faltó uno, y nadie se dio cuenta hasta la noche.','La base quiere un dispositivo para saber si volvieron todos. A investigar.']);
+    const q=[
+      pistas(c,'pis-chal',[
+        ['El cuaderno de la base','«Jueves: salieron 6. A la noche, contando, faltaba un chaleco.»'],
+        ['El poste','Los chalecos se devuelven en un poste, a la salida del río.'],
+        ['Quien guía','«Estamos en la base, lejos del poste. No vemos quién devuelve.»'],
+      ]),
+      caja(c,'caja-chal',HERR,sel=>{const t=x=>sel.includes(x);
+        if(!t('un botón'))return '¿Cómo avisa cada persona que devolvió su chaleco? Falta algo para apretar.';
+        if(!t('la placa'))return '¿Quién cuenta? Falta la placa.';
+        if(!t('una luz roja')||!t('una luz verde'))return 'En la base quieren ver de lejos: faltan las dos luces.';
+        return null}),
+      opcion(c,'c-cuenta','¿Cómo sabe el dispositivo cuántos volvieron?',['Cuenta cada apretada','Mira el río','Prende la verde'],0,'Con un contador: suma 1 cada vez.'),
+      opcion(c,'c-luz','¿Cuándo se prende la verde?',['Con la primera apretada','Cuando el contador llega a '+N_CHAL,'Nunca'],1,'Y mientras tanto, la roja.'),
+    ];
+    const fx=armar(c,'chal',true,true);
+    return ()=>q.map(f=>f()).concat([fx()]);
+  }},
+  {t:'Lo que sabe',g:'Si seguís',f(c){
+    c.append(el('p','txt','El dispositivo de los chalecos ya funciona en la base. Pensá qué puede salir mal, y qué guarda.'));
+    const q1=opcion(c,'doble',`Volvieron ${N_CHAL-1}, pero alguien apretó dos veces. ¿Qué luz se prende?`,['Roja','Verde','Ninguna'],1,'Cuenta apretadas, no personas.');
+    const q2=texto(c,'datos','Si guarda la hora de cada chaleco, ¿qué sabe de cada grupo?','','Por ejemplo…');
+    return ()=>[q1(),q2()];
+  }},
+];
+
+/* ================= pintar ================= */
+let juntar=null;
+function irA(i){apagar();E.paso=i;if(!E.t0[i])E.t0[i]=Date.now();if(i>E.max)E.max=i;guardar();pintar();scrollTo({top:0,behavior:'smooth'})}
+function pintarPasos(){
+  const B=$('pasos');B.innerHTML='';B.hidden=false;let g=null,gn='';
+  PASOS.forEach((p,i)=>{
+    if(p.g!==gn){gn=p.g;g=el('div','grupo');g.append(el('div','gtit',gn),el('div','gpasos'));B.append(g)}
+    const b=el('button','paso'+(i===E.paso?' actual':'')+(E.ok[i]?' ok':''),(E.mand[i]?'✓ ':'')+(i+1));b.type='button';b.title=p.t;
+    b.disabled=i>E.max;b.onclick=()=>{guardarPaso();irA(i)};g.lastChild.append(b)});
+  const gf=el('div','grupo');gf.append(el('div','gtit','Al final'),el('div','gpasos'));
+  const bf=el('button','paso'+(E.paso===PASOS.length?' actual':''),'Listo');bf.type='button';bf.disabled=E.max<3;bf.onclick=()=>{guardarPaso();irA(PASOS.length)};
+  gf.lastChild.append(bf);B.append(gf);
+}
+function pintar(){
+  const V=$('vista');V.innerHTML='';
+  if(!nombreOk(E.nombre||'')){
+    $('pasos').hidden=true;juntar=null;
+    const c=el('section','panel puerta');c.append(el('h2',null,'Antes de empezar'));
+    c.append(el('p','txt','Tu nombre y apellido, para entrar al equipo.'));
+    const inp=el('input');inp.type='text';inp.placeholder='Ej.: Lucía Gómez';inp.maxLength=80;inp.value=E.nombre||'';
+    const m=el('p','res mal');const ir=el('button','btn lleno grande','Empezar →');ir.type='button';
+    const probar=()=>{if(nombreOk(inp.value)){E.nombre=inp.value.trim();guardar();irA(E.paso||0)}else m.textContent='Falta el apellido.'};
+    ir.onclick=probar;inp.onkeydown=e=>{if(e.key==='Enter')probar()};
+    const f=el('div','fila');f.style.marginTop='12px';f.append(inp,ir);c.append(f,m);V.append(c);setTimeout(()=>inp.focus(),50);return;
+  }
+  pintarPasos();
+  if(E.paso>=PASOS.length){pintarFin(V);return}
+  const p=PASOS[E.paso];
+  const c=el('section','panel');c.append(el('div','rot',`Paso ${E.paso+1} · ${p.g}`),el('h2',null,p.t));
+  V.append(c);
+  juntar=p.f(c);
+  const nav=el('div','nav');
+  const izq=el('div','fila');
+  if(E.paso>0){const a=el('button','btn','← Atrás');a.type='button';a.onclick=()=>{guardarPaso();irA(E.paso-1)};izq.append(a)}
+  const ll=el('span','llego');ll.dataset.paso=E.paso;
+  const der=el('div','fila');der.append(ll);
+  const sg=el('button','btn lleno grande',E.paso===PASOS.length-1?'Mandar y terminar →':'Mandar y seguir →');sg.type='button';
+  sg.onclick=()=>{guardarPaso();irA(E.paso+1)};der.append(sg);
+  nav.append(izq,der);c.append(nav);
+  if(E.paso===3){const n=el('p','ayuda','¡El dispositivo del río está listo! Si te queda tiempo, hay más.');n.style.textAlign='right';c.append(n)}
+  pintarLlego();
+}
+// al pasar de paso se manda lo que respondió (aunque esté incompleto): la profe ve todo
+function guardarPaso(){
+  if(!juntar)return;const ejs=[].concat(juntar());
+  const huella=JSON.stringify(ejs.map(x=>[x.q,x.ok,x.i,x.p]));
+  if(E['h'+E.paso]===huella&&E.mand[E.paso])return; // ya llegó igual: no repetir
+  E['h'+E.paso]=huella;mandar(E.paso,PASOS[E.paso].t,ejs);
+}
+function pintarFin(V){
+  juntar=null;
+  const c=el('section','panel');c.append(el('div','rot','Al final'),el('h2',null,'Listo, '+E.nombre.split(' ')[0]));
+  const L=el('div','lista-fin');
+  PASOS.forEach((p,i)=>{const d=el('div');d.append(el('span',null,(i+1)+'. '+p.t));
+    const ida=cola().find(t=>t.id===E.mand[i]);
+    d.append(el('b',null,!E.mand[i]?'—':ida&&ida.enviada?'✓ le llegó':'mandando…'));L.append(d)});
+  c.append(L);
+  const pend=PASOS.some((_,i)=>{const ida=cola().find(t=>t.id===E.mand[i]);return E.mand[i]&&!(ida&&ida.enviada)});
+  const r=el('div','recibo');r.append(el('h3',null,pend?'Falta que salga algo':'Le llegó todo a la profe'),
+    el('p',null,pend?'No cierres todavía: se está mandando. Si no hay internet, avisale a la profe.':'Podés volver a cualquier paso: si cambiás algo y apretás «Mandar», llega de nuevo.'));
+  c.append(r);
+  const f=el('div','fila');f.style.marginTop='16px';
+  const otra=el('button','btn','¿Otra persona? Empezar de cero');otra.type='button';
+  otra.onclick=()=>{if(!confirm('¿Empezar de cero con otro nombre? Lo de '+E.nombre+' ya le llegó a la profe.'))return;E=limpio();guardar();pintar()};
+  f.append(otra);c.append(f);V.append(c);
+  if(pend){enviarPendientes();setTimeout(()=>{if(E.paso>=PASOS.length)pintar()},4000)}
+}
+
+pintar();
+enviarPendientes();
+</script>
+</body>
+</html>
