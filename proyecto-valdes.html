@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un sistema para Península Valdés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+[hidden]{display:none!important}
+/* 3ro, fortalecimiento (02/12/2026): cada uno diseña un sistema para Península Valdés con la caja de herramientas del año. El 9/12 se construye una parte. */
+:root{
+  --papel:#F3F1F7; --hoja:#FCFBFE; --raya:#DAD4E6;
+  --tinta:#161226; --texto:#3B3350; --tenue:#5F5779;
+  --violeta:#5B3FA8; --inf:#9A3A80; --inf-w:rgba(154,58,128,.10);
+  --rojo:#C8352E; --verde:#2E8B57; --sol:#C98A0B;
+  --f-titulo:"Bricolage Grotesque",Georgia,serif;
+  --f-cuerpo:Manrope,system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --papel:#0E0C18; --hoja:#1B1830; --raya:#332D50;
+  --tinta:#F6F3FF; --texto:#D6D0E8; --tenue:#ABA3C4;
+  --violeta:#B197EE; --inf:#E88BCB; --inf-w:rgba(232,139,203,.14);
+  --rojo:#F07068; --verde:#5CC98C; --sol:#F2C14E;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#0E0C18; --hoja:#1B1830; --raya:#332D50;
+  --tinta:#F6F3FF; --texto:#D6D0E8; --tenue:#ABA3C4;
+  --violeta:#B197EE; --inf:#E88BCB; --inf-w:rgba(232,139,203,.14);
+  --rojo:#F07068; --verde:#5CC98C; --sol:#F2C14E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--texto);font-family:var(--f-cuerpo);font-size:clamp(17px,1.6vw,22px);line-height:1.5;margin:0}
+main{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px 80px;display:flex;flex-direction:column;gap:clamp(48px,7vw,88px)}
+.rot{font-family:var(--f-mono);font-size:.7em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)}
+h1{font-family:var(--f-titulo);font-weight:800;color:var(--tinta);font-size:clamp(40px,6.4vw,84px);line-height:1;letter-spacing:-.02em;margin:.25em 0 0;text-wrap:balance}
+.bajada{font-size:1.25em;max-width:34em;margin:.6em 0 0;text-wrap:balance}
+h2{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:clamp(28px,3.4vw,42px);line-height:1.1;margin:0;text-wrap:balance}
+h3{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.3em;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.85em;background:var(--inf-w);border-radius:5px;padding:0 .3em;color:var(--tinta)}
+.parte{display:flex;flex-direction:column;gap:24px}
+.parte>.num{font-family:var(--f-mono);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)}
+.nota{color:var(--tenue);font-size:.9em}
+.explica{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.escalera{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.esc{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.esc:nth-child(2){margin-top:22px}.esc:nth-child(3){margin-top:44px}
+.esc b{font-family:var(--f-titulo);font-size:1.25em;color:var(--violeta)}
+.esc .ej{font-family:var(--f-mono);font-size:.85em;color:var(--tinta);background:var(--inf-w);border-radius:8px;padding:10px 12px}
+.esc small{color:var(--tenue)}
+@media (max-width:760px){.escalera{grid-template-columns:1fr}.esc:nth-child(n){margin-top:0}}
+.preg{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--raya);padding-top:22px}
+.preg>p.q{font-weight:700;color:var(--tinta)}
+.opc{display:flex;gap:10px;flex-wrap:wrap}
+.opc button{font:700 .85em var(--f-cuerpo);border-radius:999px;padding:10px 18px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+.opc button.ok{background:var(--verde);border-color:var(--verde);color:var(--hoja)}
+.opc button.no{border-color:var(--rojo);color:var(--rojo);text-decoration:line-through}
+.opc button.elegido{background:var(--violeta);color:var(--hoja)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--violeta);outline-offset:2px}
+.exp{background:var(--inf-w);border-radius:10px;padding:14px 18px;color:var(--tinta);font-size:.92em}
+.tarjetas{display:flex;flex-direction:column;gap:12px}
+.tarj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;background:var(--hoja);border:1.5px solid var(--raya);border-radius:12px;padding:14px 18px}
+.tarj .txt{color:var(--tinta);font-weight:600}
+.tarj .opc button{padding:7px 14px;font-size:.75em}
+.tarj.bien{border-color:var(--verde)}
+.tarj .exp{grid-column:1/-1}
+@media (max-width:760px){.tarj{grid-template-columns:1fr}}
+.cuenta{font-family:var(--f-mono);font-size:.85em;color:var(--tenue)}
+.graf{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:16px}
+.graf svg{width:100%;height:auto;display:block}
+.graf svg text{font-family:var(--f-mono);font-size:12px;fill:var(--tenue)}
+details{border:1.5px solid var(--raya);border-radius:12px;background:var(--hoja)}
+details summary{cursor:pointer;padding:12px 18px;font-weight:700;color:var(--violeta)}
+.tabla-w{overflow-x:auto;padding:0 18px 18px}
+.tabla{border-collapse:collapse;font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:.8em}
+.tabla th,.tabla td{border:1px solid var(--raya);padding:4px 12px;text-align:center}
+.tabla th{color:var(--tinta)}
+input.n{width:5.5em;font:500 1em var(--f-mono);text-align:center;color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:6px}
+.fila{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fila button,.mandar{font:700 .85em var(--f-cuerpo);background:var(--violeta);color:var(--hoja);border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+.res{font-weight:700;color:var(--tinta)}
+.res.ok{color:var(--verde)} .res.mal{color:var(--rojo)}
+textarea{width:100%;font:500 .9em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:10px;padding:14px;resize:vertical}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vs>div{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.vs b{font-family:var(--f-titulo);font-size:1.2em}
+.vs .libre b{color:var(--verde)} .vs .priv b{color:var(--rojo)}
+.vs ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+@media (max-width:760px){.vs{grid-template-columns:1fr}}
+.caso{border-top:2px solid var(--raya);padding-top:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;align-items:start}
+.caso .ic{font-family:var(--f-titulo);font-weight:800;font-size:1.6em;line-height:1.1;color:var(--inf)}
+.caso .cuerpo{display:flex;flex-direction:column;gap:16px;min-width:0}
+.caso.tapado h3{color:transparent;background:var(--raya);border-radius:6px;user-select:none}
+.destapar{align-self:flex-start;font:700 .8em var(--f-cuerpo);border-radius:999px;padding:10px 22px;cursor:pointer;background:var(--violeta);color:var(--hoja);border:0}
+@media (prefers-reduced-motion:no-preference){.caso:not(.tapado) h3{animation:ap .35s ease-out}@keyframes ap{from{opacity:0;transform:translateY(6px)}}}
+.fuente{font-size:.78em;color:var(--tenue)}
+.fuente a{color:var(--violeta)}
+.entrega{border:2px solid var(--violeta);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--hoja)}
+.quien{max-width:1100px;margin:12px auto 0;padding:0 20px;font-size:.8em;color:var(--tenue);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quien b{color:var(--tinta)}
+.quien input{font:inherit;color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:8px 10px;min-width:0}
+.quien button{font:700 1em var(--f-cuerpo);background:var(--violeta);color:var(--hoja);border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr);gap:12px;align-items:center;margin-top:28px}
+.paso-i{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;height:100%}
+.simb{width:64px;height:48px}
+.nums{display:flex;flex-direction:column;justify-content:center;font:500 11px/1.15 var(--f-mono);color:var(--violeta)}
+.nums span:nth-child(2){padding-left:10px}.nums span:nth-child(3){padding-left:4px}.nums span:nth-child(4){padding-left:14px;color:var(--tenue)}
+.flecha{width:40px;height:24px}
+@media (max-width:760px){.intro{grid-template-columns:1fr;justify-items:center}.paso-i{width:100%}.flecha{transform:rotate(90deg)}}
+.ejtabla{background:var(--hoja);border:1px solid var(--raya);border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.ejtabla .tabla{font-size:.9em}
+.ejtabla .tabla td:last-child{color:var(--violeta);font-weight:500}
+.codigo{background:#1E1934;color:#EDE8FA;border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:.8em;line-height:1.6}
+.codigo pre{margin:0}
+.codigo .c{color:#9E93C4}
+.opc-cod code{background:none;padding:0;color:inherit;font-size:1em}
+input.n.largo{width:12em}
+.preg h3{margin-bottom:2px}
+.armado{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--f-mono);margin:10px 0}
+.armado span{background:var(--hoja);border:1.5px solid var(--violeta);border-radius:6px;padding:4px 10px;color:var(--tinta)}
+.exp p{margin:0}
+.hueco{display:inline-block;background:var(--inf-w);border:1.5px dashed var(--inf);border-radius:5px;padding:0 .4em;color:var(--inf);font-family:var(--f-mono);font-weight:500}
+.codigo .hueco{background:rgba(232,139,203,.18);color:#F2B8DD;border-color:#E88BCB}
+
+select.sel{font:600 1em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:10px;padding:10px 12px;max-width:100%}
+input.py{width:100%;font:500 .85em var(--f-mono);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:10px 12px}
+.abrir{display:inline-block;font:700 .9em var(--f-cuerpo);background:var(--violeta);color:var(--hoja);border-radius:999px;padding:12px 24px;text-decoration:none;align-self:flex-start}
+.lic{border-collapse:collapse;font-size:.85em}
+.lic th,.lic td{border:1px solid var(--raya);padding:8px 12px;text-align:left;vertical-align:top}
+.lic td:first-child{font-family:var(--f-mono);color:var(--tinta);white-space:nowrap}
+.lic .si{color:var(--verde);font-weight:700}.lic .no{color:var(--rojo);font-weight:700}
+.apuesta{background:var(--inf-w);border-radius:10px;padding:12px 16px;color:var(--tinta);font-weight:600}
+.consulta{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--raya);padding-top:22px}
+.consulta .q{font-weight:700;color:var(--tinta)}
+.paso-c{font-size:.9em;color:var(--tenue)}
+
+.caja-h{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.herr{background:var(--hoja);border:1px solid var(--raya);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.herr b{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.08em}
+.herr small{color:var(--tenue);font-size:.82em;line-height:1.4}
+.herr .tipo{font-family:var(--f-mono);font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:var(--inf)}
+.campo{display:flex;flex-direction:column;gap:10px}
+.campo .q{font-weight:700;color:var(--tinta)}
+input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:10px;padding:10px 12px}
+.diag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dcaja{background:var(--hoja);border:2px solid var(--raya);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative}
+.dcaja h3{font-size:1.1em}
+.dcaja:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:18px;font-family:var(--f-titulo);font-weight:800;color:var(--inf)}
+@media (max-width:860px){.diag{grid-template-columns:1fr 1fr}.dcaja::after{display:none}}
+@media (max-width:520px){.diag{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:700 .72em var(--f-cuerpo);border-radius:999px;padding:7px 12px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+.chips button[aria-pressed="true"]{background:var(--violeta);color:var(--hoja)}
+.regla{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700;color:var(--tinta)}
+.regla select,.regla input{font:600 .9em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:8px 10px}
+.regla input{width:6em}
+.colrow{display:grid;grid-template-columns:minmax(0,1fr) 10em 6em 2.4em;gap:8px;align-items:center}
+.colrow select,.colrow input{font:500 .9em var(--f-cuerpo);color:var(--tinta);background:var(--hoja);border:1.5px solid var(--raya);border-radius:8px;padding:8px}
+.colrow label{font-size:.8em;display:flex;gap:4px;align-items:center}
+.colrow .x{background:none;border:0;color:var(--rojo);font-size:1.2em;cursor:pointer}
+.mas{align-self:flex-start;font:700 .8em var(--f-cuerpo);border-radius:999px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--violeta);background:transparent;color:var(--violeta)}
+</style>
+</head>
+<body>
+<a href="./" style="display:inline-block;margin:16px 20px 0;font:600 15px Manrope,system-ui,sans-serif;color:var(--violeta);text-decoration:none">← Volver a Tecnologías para el territorio</a>
+<div id="quien" class="quien"></div>
+<main>
+  <header>
+    <div class="rot">3ro · fortalecimiento · cada uno diseña el suyo</div>
+    <h1>Un sistema para Península Valdés</h1>
+    <p class="bajada">En noviembre fuimos a Madryn y vimos lo que pasa en la península: lobos marinos, elefantes marinos, guanacos, pingüinos, ballenas. Imaginemos que el área protegida nos pide ayuda: <b>quieren saber qué animales hay, dónde y cuándo</b>, sin molestarlos. Hoy cada uno diseña un sistema con todo lo que aprendimos este año. El 9 construimos una parte.</p>
+  </header>
+
+  <section class="parte" aria-labelledby="t0">
+    <div class="num">La caja de herramientas</div>
+    <h2 id="t0">Con qué contamos</h2>
+    <p>Todo esto lo usamos durante el año, salvo el sensor de movimiento y la cámara, que son nuevos. No hace falta usar todo: elegí lo que le sirva a tu sistema.</p>
+    <div class="caja-h"><div class="herr"><span class="tipo">Placa</span><b>Arduino</b><small>El cerebro del aparato: lee los sensores, decide con el programa y prende o mueve cosas.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Luz (fotorresistencia)</b><small>Da un número de 0 a 1023. Si algo la tapa, el número baja.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Humedad de la tierra</b><small>Un número que cambia según la tierra esté seca o mojada.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Temperatura</b><small>Mide los grados. Con un umbral sirve para avisar de una helada.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Movimiento (PIR)</b><small>Se activa cuando algo con calor se mueve cerca: una persona o un animal.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Cámara (ESP32-CAM)</b><small>Una placa con cámara que saca fotos y las guarda en una tarjeta. La vamos a probar el 9.</small></div><div class="herr"><span class="tipo">Actuador</span><b>LED</b><small>Una luz que se prende o titila para avisar.</small></div><div class="herr"><span class="tipo">Actuador</span><b>Buzzer</b><small>Hace un sonido.</small></div><div class="herr"><span class="tipo">Actuador</span><b>Servo</b><small>Un motor que gira hasta una posición: abre, cierra, señala.</small></div><div class="herr"><span class="tipo">Programa</span><b>if y umbral</b><small>«Si el número pasa de tanto, entonces…». La regla la decidimos nosotros.</small></div><div class="herr"><span class="tipo">Programa</span><b>Contador y variables</b><small>Guardar un número que va cambiando: cuántas veces pasó algo.</small></div><div class="herr"><span class="tipo">Datos</span><b>Tabla CSV</b><small>Filas y columnas. Cada fila, un registro; una columna clave que no se repite.</small></div><div class="herr"><span class="tipo">Datos</span><b>Explorando datos</b><small>Preguntarle a una tabla: filtrar, contar, agrupar, la que más. Con su línea de Python.</small></div><div class="herr"><span class="tipo">Datos</span><b>ArgentiNat</b><small>Ciencia ciudadana: cualquiera registra lo que ve. Ya miramos sus datos de la península.</small></div><div class="herr"><span class="tipo">Libre</span><b>Licencias</b><small>cc0, cc-by, cc-by-nc… Quién puede usar lo nuestro y para qué.</small></div></div>
+    <p class="nota">¿Querés ver qué dicen los datos antes de diseñar? <a href="madryn-datos.html" style="color:var(--violeta)">Lo que vimos en Madryn, en datos</a>.</p>
+  </section>
+
+  <section class="parte" aria-labelledby="t1">
+    <div class="num">Paso 1</div>
+    <h2 id="t1">Para quién y para qué</h2>
+    <div class="campo"><p class="q">¿Quién lo va a usar?</p>
+      <select class="sel" id="quienusa"><option value="">Elegí…</option><option>Guardaparques</option><option>Guías y turistas</option><option>Investigadores</option><option>Una escuela de Madryn</option><option>Otro</option></select></div>
+    <div class="campo"><p class="q">¿Qué problema le resolvés? En una oración.</p>
+      <input class="t" id="problema" placeholder="Por ejemplo: saber cuándo pasan orcas por la playa sin tener a alguien mirando todo el día."></div>
+    <div class="campo"><p class="q">Lo que tiene que hacer tu sistema (los <b>requerimientos</b>). Escribí tres.</p>
+      <input class="t req" placeholder="El sistema tiene que…"><input class="t req" placeholder="El sistema tiene que…"><input class="t req" placeholder="El sistema tiene que…"></div>
+  </section>
+
+  <section class="parte" aria-labelledby="t2">
+    <div class="num">Paso 2</div>
+    <h2 id="t2">El diagrama</h2>
+    <p>Tocá lo que usa tu sistema en cada parte. Es el mismo dibujo que hicimos con el aparato de la huerta: mide, decide, hace, y ahora también guarda.</p>
+    <div class="diag">
+      <div class="dcaja"><h3>Mide</h3><div class="chips" id="c-mide"><button type="button" aria-pressed="false">Luz</button><button type="button" aria-pressed="false">Humedad de la tierra</button><button type="button" aria-pressed="false">Temperatura</button><button type="button" aria-pressed="false">Movimiento (PIR)</button><button type="button" aria-pressed="false">Cámara</button><button type="button" aria-pressed="false">Botón</button></div></div>
+      <div class="dcaja"><h3>Decide</h3><p class="nota">La regla, en el paso 3.</p><p class="res" id="decide-txt" style="font-size:.9em"></p></div>
+      <div class="dcaja"><h3>Hace</h3><div class="chips" id="c-hace"><button type="button" aria-pressed="false">LED</button><button type="button" aria-pressed="false">Buzzer</button><button type="button" aria-pressed="false">Servo</button><button type="button" aria-pressed="false">Pantalla</button><button type="button" aria-pressed="false">Saca una foto</button><button type="button" aria-pressed="false">Manda un aviso</button></div></div>
+      <div class="dcaja"><h3>Guarda</h3><div class="chips" id="c-guarda"><button type="button" aria-pressed="false">Tabla CSV en la placa</button><button type="button" aria-pressed="false">Planilla en internet</button><button type="button" aria-pressed="false">Fotos en la tarjeta</button><button type="button" aria-pressed="false">No guarda nada</button></div></div>
+    </div>
+  </section>
+
+  <section class="parte" aria-labelledby="t3">
+    <div class="num">Paso 3</div>
+    <h2 id="t3">La regla</h2>
+    <p>La decisión de tu aparato, con un umbral. El número lo elegís vos: después hay que probarlo.</p>
+    <div class="regla">Si <select id="r-sensor"><option value="">el sensor…</option><option>Luz</option><option>Humedad de la tierra</option><option>Temperatura</option><option>Movimiento (PIR)</option><option>Cámara</option><option>Botón</option></select>
+      <select id="r-op"><option value="&gt;">es mayor que</option><option value="&lt;">es menor que</option><option value="==">es igual a</option></select>
+      <input id="r-num" type="number" placeholder="número"> entonces
+      <select id="r-hace"><option value="">hace…</option><option>LED</option><option>Buzzer</option><option>Servo</option><option>Pantalla</option><option>Saca una foto</option><option>Manda un aviso</option></select></div>
+    <div class="codigo"><pre id="r-cod"></pre></div>
+    <div class="campo"><p class="q">¿Por qué ese número? ¿Y cuándo se podría equivocar?</p><input class="t" id="r-porque" placeholder="Una oración."></div>
+  </section>
+
+  <section class="parte" aria-labelledby="t4">
+    <div class="num">Paso 4</div>
+    <h2 id="t4">La tabla que guarda</h2>
+    <p>Cada vez que tu sistema registra algo, escribe una <b>fila</b>. Elegí las <b>columnas</b>, su tipo, y marcá la <b>clave</b>: la columna que no se repite nunca.</p>
+    <div id="cols" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button type="button" class="mas" id="mascol">+ Otra columna</button>
+    <p class="nota">Así empezaría tu archivo:</p>
+    <div class="codigo"><pre id="csv"></pre></div>
+  </section>
+
+  <section class="entrega" aria-labelledby="t5">
+    <div class="num" style="font-family:var(--f-mono);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)">Paso 5 · Para entregar</div>
+    <h2 id="t5">Los datos, de quién y para quién</h2>
+    <div class="campo"><p class="q">¿Con qué licencia compartís los datos de tu sistema?</p>
+      <select class="sel" id="lic"><option value="">Elegí…</option><option>cc0 · cualquiera, para lo que quiera</option><option>cc-by · cualquiera, nombrándonos</option><option>cc-by-nc · cualquiera, pero sin vender</option><option>No los comparto</option></select></div>
+    <div class="campo"><p class="q">Tu sistema saca una foto de un nido de una especie amenazada. ¿Publicás dónde está? ¿Por qué?</p>
+      <input class="t" id="nido" placeholder="Pensá quién podría usar esa ubicación."></div>
+    <p class="nota">ArgentiNat, por ejemplo, esconde la ubicación exacta de las especies amenazadas.</p>
+    <div class="fila"><button type="button" class="mandar" id="mandar">Mandar mi diseño a la profe</button><span class="res" id="mandarr"></span></div>
+  </section>
+</main>
+
+<script>
+const URL_BUZON='https://script.google.com/macros/s/AKfycbzLxvvU5Nw5Zx1yKyeb9z7WB1b2AQD8x7FcPpFznLSr3K8kImnVx4dNrX1Z0WntVigUjg/exec';
+const K_SES='pps.sesion.v1', K_DAT='pps.datos.v1', K_BORR='pps.proyecto-valdes.v1';
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let SES=LS.get(K_SES,null); if(SES&&SES.fecha!==hoyISO()) SES={...SES,fecha:hoyISO()};
+const T0=Date.now();
+function pintarQuien(){
+  const q=$('quien');
+  if(SES){ q.innerHTML=`Estás como <b>${esc(SES.nombre)}</b> · <button type="button" id="otro">No soy yo</button>`; $('otro').onclick=()=>{SES=null;pintarQuien()}; return; }
+  q.innerHTML=`<label for="qnom">Escribí tu nombre y apellido:</label><input id="qnom" autocomplete="name"><button type="button" id="qok">Listo</button>`;
+  $('qok').addEventListener('click',()=>{const n=$('qnom').value.trim().replace(/\s+/g,' '); if(n.length<3)return; SES={nombre:n,anio:'3ro',fecha:hoyISO()}; LS.set(K_SES,SES); pintarQuien();});
+}
+pintarQuien();
+
+/* chips del diagrama */
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');guardar()}));
+const elegidos=id=>[...document.querySelectorAll('#'+id+' button[aria-pressed="true"]')].map(b=>b.textContent);
+
+/* la regla en código */
+const VAR={'Luz':'luz','Humedad de la tierra':'humedad','Temperatura':'temperatura','Movimiento (PIR)':'movimiento','Cámara':'camara','Botón':'boton'};
+const ACC={'LED':'digitalWrite(LED, HIGH);','Buzzer':'tone(BUZZER, 1000, 300);','Servo':'servo.write(90);','Pantalla':'pantalla.print("¡Aviso!");','Saca una foto':'sacarFoto();','Manda un aviso':'mandarAviso();'};
+function regla(){
+  const s=$('r-sensor').value,o=$('r-op').value,n=$('r-num').value,h=$('r-hace').value;
+  const v=VAR[s]||'sensor', a=ACC[h]||'// qué hace';
+  $('r-cod').textContent=`int ${v} = leer${v.charAt(0).toUpperCase()+v.slice(1)}();\n\nif (${v} ${o} ${n||'___'}) {\n  ${a}\n}`;
+  $('decide-txt').textContent=s&&n?`Si ${s} ${({'>':'>','<':'<','==':'='})[o]} ${n}`:'';
+}
+['r-sensor','r-op','r-num','r-hace'].forEach(id=>$(id).addEventListener('input',()=>{regla();guardar()}));
+
+/* la tabla */
+let COLS=[{n:'id',t:'número',k:true},{n:'fecha',t:'texto',k:false},{n:'hora',t:'texto',k:false},{n:'',t:'texto',k:false}];
+function pintarCols(){
+  const c=$('cols'); c.innerHTML='';
+  COLS.forEach((x,i)=>{const r=document.createElement('div');r.className='colrow';
+    r.innerHTML=`<input value="${esc(x.n)}" placeholder="nombre de la columna" aria-label="Nombre de la columna"><select aria-label="Tipo"><option ${x.t==='texto'?'selected':''}>texto</option><option ${x.t==='número'?'selected':''}>número</option></select><label><input type="radio" name="clave" ${x.k?'checked':''}> clave</label><button type="button" class="x" aria-label="Sacar">×</button>`;
+    const [inp,sel]=r.querySelectorAll('input,select'), rad=r.querySelector('input[type=radio]');
+    inp.addEventListener('input',()=>{x.n=inp.value.trim().replace(/\s+/g,'_');csv();guardar()});
+    sel.addEventListener('change',()=>{x.t=sel.value;guardar()});
+    rad.addEventListener('change',()=>{COLS.forEach(y=>y.k=false);x.k=true;guardar()});
+    r.querySelector('.x').addEventListener('click',()=>{COLS.splice(i,1);pintarCols();csv();guardar()});
+    c.append(r);});
+}
+function csv(){const ns=COLS.map(x=>x.n).filter(Boolean);$('csv').textContent=ns.length?ns.join(',')+'\n'+ns.map(n=>n==='id'?'1':'…').join(','):'(todavía sin columnas)';}
+$('mascol').addEventListener('click',()=>{COLS.push({n:'',t:'texto',k:false});pintarCols();});
+
+/* borrador: queda en esta compu por si se cierra la página */
+const CAMPOS=['quienusa','problema','r-sensor','r-op','r-num','r-hace','r-porque','lic','nido'];
+function guardar(){LS.set(K_BORR,{c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value])),req:[...document.querySelectorAll('.req')].map(i=>i.value),
+  ch:Object.fromEntries(['c-mide','c-hace','c-guarda'].map(id=>[id,elegidos(id)])),cols:COLS});}
+(function(){const b=LS.get(K_BORR,null); if(!b)return;
+  CAMPOS.forEach(id=>{if(b.c&&b.c[id]!=null)$(id).value=b.c[id]});
+  (b.req||[]).forEach((v,i)=>{const e=document.querySelectorAll('.req')[i];if(e)e.value=v});
+  Object.entries(b.ch||{}).forEach(([id,xs])=>document.querySelectorAll('#'+id+' button').forEach(bt=>{if(xs.includes(bt.textContent))bt.setAttribute('aria-pressed','true')}));
+  if(Array.isArray(b.cols)&&b.cols.length)COLS=b.cols;})();
+document.querySelectorAll('main input, main select').forEach(e=>e.addEventListener('input',guardar));
+pintarCols();csv();regla();
+
+function mandarTodo(){
+  if(!SES){$('mandarr').className='res mal';$('mandarr').textContent='Escribí tu nombre arriba de todo.';const i=$('qnom');if(i){i.focus();i.scrollIntoView({block:'center'})}return;}
+  const ejs=[], ab=(c,txt)=>ejs.push({c,t:'texto',q:txt||'(vacío)',i:1,ok:!!txt,ok1:!!txt,p:0,s:!txt,sg:0});
+  ab('Para quién',$('quienusa').value); ab('El problema',$('problema').value.trim());
+  [...document.querySelectorAll('.req')].forEach((r,i)=>ab('Requerimiento '+(i+1),r.value.trim()));
+  ab('Diagrama · mide',elegidos('c-mide').join(', ')); ab('Diagrama · hace',elegidos('c-hace').join(', ')); ab('Diagrama · guarda',elegidos('c-guarda').join(', '));
+  ab('La regla (código)',$('r-num').value&&$('r-sensor').value?$('r-cod').textContent:''); ab('Por qué ese número y cuándo falla',$('r-porque').value.trim());
+  const ns=COLS.filter(x=>x.n); ab('La tabla · columnas',ns.map(x=>x.n+' ('+x.t+')').join(', ')); ab('La tabla · clave',(COLS.find(x=>x.k&&x.n)||{}).n||'');
+  ab('Licencia',$('lic').value); ab('El nido de la especie amenazada',$('nido').value.trim());
+  const seg=Math.max(1,Math.round((Date.now()-T0)/1000));
+  const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'3ro',fecha:SES.fecha,ts:new Date().toISOString(),
+    sala:'proyecto-valdes',salaNom:'Un sistema para Península Valdés',modo:'practica',total:ejs.length,resueltos:ejs.filter(x=>x.ok).length,sinAyuda:ejs.filter(x=>x.ok).length,pistas:0,salteadas:ejs.filter(x=>x.s).length,seg,ejs};
+  const d=LS.get(K_DAT,[]);(Array.isArray(d)?d:[]).push(t);LS.set(K_DAT,d);
+  $('mandarr').className='res';$('mandarr').textContent='Mandando…';
+  fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)})
+    .then(()=>{$('mandarr').className='res ok';$('mandarr').textContent='✓ Le llegó a la profe. Si cambiás algo, lo podés volver a mandar.'})
+    .catch(()=>{$('mandarr').className='res mal';$('mandarr').textContent='No se pudo mandar. ¿Hay internet? Probá de nuevo.'});
+}
+$('mandar').addEventListener('click',mandarTodo);
+</script>
+</body>
+</html>
