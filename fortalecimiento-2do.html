@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortalecimiento · 2do</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Fortalecimiento de 2do: dos situaciones para diseñar un dispositivo con sensor de distancia.
+   ?v=canopy (el canopy del viaje a El Bolsón) y ?v=huemul (un huemul en el Camino de los Siete Lagos).
+   Mismo motor que chimehuin-1ro.html: los programas se corrigen corriéndolos «en el papel»
+   y cada respuesta llega al buzón como fila propia de Tandas. */
+:root{
+  --papel:#F3F1F7; --hoja:#FCFBFE; --raya:#DAD4E6;
+  --tinta:#161226; --texto:#3B3350; --tenue:#5F5779;
+  --violeta:#5B3FA8; --inf:#9A3A80; --inf-w:rgba(154,58,128,.10);
+  --rojo:#C8352E; --verde:#2E8B57; --rio:#2F7FB5;
+  --b-salida:#3E7FD9; --b-control:#E8930C; --b-mate:#3B9E4C; --b-entrada:#8A5BE6; --b-var:#C94BB8; --b-sensor:#0F9A9A;
+  --caja:#2A2440;
+  --f-titulo:"Bricolage Grotesque",Georgia,serif;
+  --f-cuerpo:Manrope,system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --papel:#0E0C18; --hoja:#1B1830; --raya:#332D50;
+  --tinta:#F6F3FF; --texto:#D6D0E8; --tenue:#ABA3C4;
+  --violeta:#B197EE; --inf:#E88BCB; --inf-w:rgba(232,139,203,.14);
+  --rojo:#F07068; --verde:#5CC98C; --caja:#000;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--texto);font-family:var(--f-cuerpo);font-size:clamp(16px,1.3vw,18px);line-height:1.5;margin:0}
+main{max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,44px) 16px 80px;display:flex;flex-direction:column;gap:24px}
+[hidden]{display:none!important}
+.rot{font-family:var(--f-mono);font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)}
+h1{font-family:var(--f-titulo);font-weight:800;color:var(--tinta);font-size:clamp(38px,5.5vw,66px);line-height:1;letter-spacing:-.02em;margin:.2em 0 0}
+.bajada{font-size:1.12em;max-width:40em;margin:.6em 0 0;color:var(--tinta)}
+h2{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 10px}
+h3{font-family:var(--f-titulo);font-weight:600;color:var(--tinta);font-size:1.1em;margin:0 0 8px}
+button,select,input,textarea{font:inherit}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--violeta);background:var(--hoja);color:var(--violeta);font-weight:700;border-radius:999px;padding:8px 18px;cursor:pointer}
+.btn.lleno{background:var(--violeta);color:var(--hoja)}
+.btn.grande{font-size:1.12em;padding:12px 26px}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--inf);outline-offset:2px}
+input[type=text]{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:10px;padding:8px 12px;min-width:0}
+textarea{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:10px;padding:8px 12px;min-height:80px;resize:vertical;width:100%}
+.panel{background:var(--hoja);border:1px solid var(--raya);border-radius:18px;padding:22px;min-width:0}
+.ayuda{font-size:.9em;color:var(--tenue)}
+.txt{font-size:1.12em;color:var(--tinta);max-width:44em;margin:.4em 0}
+.historia{border-left:6px solid var(--rio)}
+.res{font-weight:700;margin-top:10px;min-height:1.4em}
+.res.bien{color:var(--verde)} .res.mal{color:var(--rojo)}
+.llego{font-size:.85em;font-weight:700;color:var(--tenue)}
+.llego.si{color:var(--verde)}
+
+/* el camino de pasos */
+.pasos{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.grupo{border:2px solid var(--raya);border-radius:16px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.gtit{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--inf)}
+.gpasos{display:flex;gap:8px;align-items:center}
+.paso{min-width:46px;height:46px;border-radius:999px;border:3px solid var(--raya);background:var(--hoja);color:var(--tinta);font-weight:800;font-size:1.05em;cursor:pointer;padding:0 12px}
+.paso.actual{border-color:var(--violeta);background:var(--violeta);color:var(--hoja)}
+.paso.ok{border-color:var(--verde);color:var(--verde)}
+.paso.ok.actual{background:var(--verde);color:#fff}
+.paso:disabled{opacity:.35;cursor:not-allowed}
+
+/* preguntas */
+.item{margin:16px 0 0}
+.item>p{margin:0 0 8px;color:var(--tinta);font-weight:700;font-size:1.08em}
+.opc{display:flex;flex-wrap:wrap;gap:8px}
+.opc button{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:1.02em;text-align:left}
+.opc button[aria-pressed="true"]{border-color:var(--verde);background:rgba(46,139,87,.12)}
+.opc button.mala{border-color:var(--rojo);background:rgba(200,53,46,.10)}
+.opc button:disabled{cursor:default}
+.si-ent{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.si-ent b{color:var(--tinta)}
+@media (max-width:700px){.si-ent{grid-template-columns:auto 1fr}}
+.cajas{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:10px 0}
+.caja3{flex:1 1 160px;border:2px solid var(--raya);border-radius:14px;padding:12px;text-align:center}
+.caja3 b{display:block;font-family:var(--f-titulo);font-size:1.2em;color:var(--tinta)}
+.flecha{align-self:center;font-size:1.6em;color:var(--tenue);font-weight:800}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;border-top:1px solid var(--raya);padding-top:16px}
+
+/* trabajo con bloques: programa + río */
+.trabajo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start;margin-top:14px}
+@media (max-width:860px){.trabajo{grid-template-columns:1fr}}
+.evento{margin-bottom:16px}
+.cab{display:inline-flex;align-items:center;gap:8px;background:var(--b-entrada);color:#fff;font-weight:700;padding:8px 14px;border-radius:12px 12px 12px 0}
+.cab.siempre{background:var(--b-control)} .cab.empezar{background:var(--b-mate)}
+.cab .x{background:rgba(0,0,0,.22);color:#fff;border:0;border-radius:999px;width:26px;height:26px;cursor:pointer;padding:0}
+.lista{margin-left:14px;border-left:10px solid var(--b-entrada);padding:6px 0 6px 8px;display:flex;flex-direction:column;gap:5px;border-radius:0 0 0 8px}
+.lista.siempre{border-color:var(--b-control)} .lista.empezar{border-color:var(--b-mate)}
+.blk{display:flex;flex-direction:column;gap:5px;align-self:flex-start;max-width:100%}
+.linea{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:.95em;padding:7px 8px 7px 12px;border-radius:7px;align-self:flex-start}
+.linea select,.linea input{background:#fff;color:#1b1b1b;border:0;border-radius:999px;padding:2px 8px;font-weight:700;font-size:1em}
+.linea input{width:4.2em}
+.linea .x{background:rgba(0,0,0,.22);color:#fff;border:0;border-radius:999px;width:26px;height:26px;cursor:pointer;line-height:1;padding:0}
+.salida{background:var(--b-salida)} .control{background:var(--b-control)} .var{background:var(--b-var)} .sensor{background:var(--b-sensor)}
+.sub{margin-left:18px;border-left:8px solid var(--b-sensor);padding:4px 0 4px 8px;display:flex;flex-direction:column;gap:5px}
+.sub.var{border-color:var(--b-var)}
+.sino{color:var(--tenue);font-weight:700;font-size:.85em;margin-left:18px}
+.agregar{align-self:flex-start;border:2px dashed var(--raya);background:none;color:var(--tenue);border-radius:8px;padding:3px 12px;cursor:pointer;font-weight:700;font-size:.85em}
+.agregar:hover,.agregar.activo{border-color:var(--violeta);color:var(--violeta)}
+.paleta{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:2px solid var(--violeta);border-radius:10px;background:var(--papel)}
+.paleta button{border:0;color:#fff;font-weight:700;font-size:.85em;padding:7px 10px;border-radius:7px;cursor:pointer}
+.activa{outline:3px solid #FFD84A;outline-offset:2px}
+.nuevos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+
+.base{background:var(--caja);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.escena-rio{width:100%}
+.escena-rio svg{width:100%;height:auto;display:block;border-radius:14px}
+.tablero{background:#14111f;border:2px solid #3b3550;border-radius:16px;padding:12px 18px;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pz{display:flex;flex-direction:column;align-items:center;gap:6px;color:#cfc8e6;font-family:var(--f-mono);font-size:.8em}
+.luces .luz{width:64px;height:64px;border:4px solid #3b3550}
+.bz{width:64px;height:64px;border-radius:50%;background:#1d1a26;border:4px solid #3b3550;color:#6b6585;display:flex;align-items:center;justify-content:center;padding:12px;transition:box-shadow .05s,color .05s}
+.bz svg{width:100%;height:100%}
+.bz.suena{color:#FFD84A;box-shadow:0 0 0 6px rgba(255,216,74,.35)}
+.base{width:100%}
+
+.luces{display:flex;gap:26px;justify-content:center}
+.luz{width:58px;height:58px;border-radius:50%;background:var(--c);opacity:.18;transition:opacity .05s,box-shadow .05s}
+.luz.on{opacity:1;box-shadow:0 0 22px 6px var(--c)}
+.buzzer{color:#cfc8e6;font-family:var(--f-mono);font-size:.85em}
+.buzzer.suena{color:#FFD84A}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ctrl button{border:2px solid #cfc8e6;background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+.ctrl button[aria-pressed="true"]{background:var(--rio);border-color:var(--rio)}
+.chalecos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:34px}
+.chaleco{width:26px;height:32px;border-radius:6px 6px 4px 4px;background:#F28C28;border:2px solid #b9611a}
+.devolver{width:96px;height:96px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#fff6,#0000 55%),#8d86a6;box-shadow:0 6px 0 #4b4566;cursor:pointer;color:#fff;font-weight:800;font-size:.8em}
+.devolver:active{transform:translateY(5px);box-shadow:0 1px 0 #4b4566}
+.etq{color:#cfc8e6;font-family:var(--f-mono);font-size:.75em;text-align:center}
+.revisar{border-top:1px solid var(--raya);margin-top:14px;padding-top:12px}
+.revisar ul{margin:6px 0 0;padding-left:20px}
+.pista{background:var(--papel);border-left:5px solid var(--inf);border-radius:10px;padding:10px 14px;color:var(--tinta);margin-top:10px}
+
+/* el río para elegir la altura */
+.estaca-opc{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.estaca-opc svg{width:220px;height:auto}
+
+.recibo{border:3px solid var(--verde);border-radius:16px;padding:14px 18px;background:rgba(46,139,87,.10)}
+.recibo h3{color:var(--verde);margin:0 0 4px}
+.lista-fin{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.lista-fin div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--raya);padding:6px 0}
+.puerta input{font-size:1.2em;padding:12px 16px;border:2px solid var(--violeta);min-width:min(100%,320px)}
+
+/* escenas: un dibujo y pocas palabras */
+.escena{display:grid;grid-template-columns:minmax(200px,380px) minmax(0,1fr);gap:28px;align-items:center;margin:6px 0 8px}
+@media (max-width:700px){.escena{grid-template-columns:1fr}}
+.escena .dib svg{width:100%;height:auto;display:block;border-radius:14px}
+.escena .dib img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:14px}
+.frases p{font-size:clamp(18px,1.8vw,23px);font-weight:700;color:var(--tinta);line-height:1.25;margin:.25em 0}
+.meta{background:var(--inf-w);border-radius:14px;padding:12px 18px;margin:8px 0}
+.meta p{font-size:1.25em;color:var(--tinta);margin:.2em 0}
+.pt{display:inline-block;width:.85em;height:.85em;border-radius:50%;vertical-align:-.08em;margin-right:.2em}
+.pistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.pcarta{text-align:left;display:flex;flex-direction:column;gap:6px;border:3px dashed var(--violeta);background:var(--inf-w);border-radius:14px;padding:14px;cursor:pointer;color:var(--tinta);min-height:120px}
+.pcarta.vista{border-style:solid;border-color:var(--raya);background:var(--hoja);cursor:default}
+.pcarta b{font-family:var(--f-titulo);font-size:1.15em}
+.pnum{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--inf)}
+.ptap{color:var(--violeta);font-weight:700;margin-top:auto}
+.ptxt{font-size:1.05em;line-height:1.4}
+.cajah{border:4px solid var(--b-control);border-radius:16px;padding:14px;background:rgba(232,147,12,.08);margin-bottom:10px}
+.cajat{font-family:var(--f-mono);font-size:.78em;letter-spacing:.12em;text-transform:uppercase;color:var(--b-control);margin-bottom:10px;font-weight:700}
+.herr{display:flex;flex-wrap:wrap;gap:10px}
+.herr button{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:12px;padding:12px 18px;font-weight:700;font-size:1.08em;cursor:pointer}
+.herr button[aria-pressed="true"]{border-color:var(--violeta);background:var(--violeta);color:var(--hoja)}
+.herr button:disabled{cursor:default}
+.recursos{display:grid;grid-template-columns:1fr 1fr;gap:20px;border:2px solid var(--raya);border-radius:14px;padding:14px 18px;margin:10px 0}
+@media (max-width:700px){.recursos{grid-template-columns:1fr}}
+.recursos ul{margin:0;padding-left:20px;font-size:1.08em;color:var(--tinta)}
+.kit{display:flex;flex-wrap:wrap;gap:8px}
+.kit span{border:2px solid var(--violeta);border-radius:999px;padding:4px 14px;font-weight:700;color:var(--tinta)}
+.pt.r{background:#E5413A} .pt.v{background:#2FB35E}
+.item>p{font-size:1.2em}
+.item>p.ayuda{font-size:.95em;font-weight:500;color:var(--tenue)}
+.opc button{font-size:1.1em;padding:12px 20px}
+/* agregado para 2do */
+.pt.a{background:#F2B705} .pt.n{background:#6b6585}
+.escena-sim{position:relative;width:100%}
+.escena-sim img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:14px;transition:opacity .3s}
+.chip{position:absolute;top:12px;left:12px;background:#14111fe6;color:#7CF2C8;font-family:var(--f-mono);font-size:1.15em;font-weight:500;padding:6px 12px;border-radius:10px}
+.estado-sim{position:absolute;bottom:12px;left:12px;right:12px;background:#000b;color:#fff;font-weight:800;padding:8px 12px;border-radius:10px;font-size:1.05em}
+.cont{font-family:var(--f-mono);font-size:2em;color:#7CF2C8;background:#000;border-radius:10px;padding:2px 14px;min-width:2.4em;text-align:center;border:3px solid #3b3550}
+.luz.cartel{width:auto;height:auto;border-radius:12px;padding:10px 16px;color:#1b1b1b;font-family:var(--f-titulo);font-weight:800;font-size:1.2em;line-height:1.1;text-align:center;border:4px solid #3b3550}
+.elegir{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:12px}
+.elegir a{display:block;text-decoration:none;color:var(--tinta);border:3px solid var(--raya);border-radius:18px;overflow:hidden;background:var(--hoja)}
+.elegir a:hover{border-color:var(--violeta)}
+.elegir img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.elegir b{display:block;font-family:var(--f-titulo);font-size:1.4em;padding:12px 16px 2px}
+.elegir span{display:block;padding:0 16px 14px;color:var(--tenue)}
+footer{font-size:.78em;color:var(--tenue);max-width:60em}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="rot">2do · Informática · fortalecimiento</div>
+    <h1 id="titulo">Fortalecimiento</h1>
+    <p class="bajada" id="bajada"></p>
+  </header>
+
+  <nav class="pasos" id="pasos" aria-label="Los pasos" hidden></nav>
+  <div id="vista"></div>
+  <footer id="creditos"></footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const copia=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==='_id'?undefined:v));
+const nombreOk=n=>n.trim().split(/\s+/).filter(w=>w.length>1).length>=2;
+const hoy=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const nuevoId=l=>l+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ================= las dos versiones ================= */
+// ?v=canopy  → quienes fueron al viaje a El Bolsón
+// ?v=huemul  → quienes no fueron
+const PARAM=new URLSearchParams(location.search).get('v');
+const V=(PARAM==='canopy'||PARAM==='huemul')?PARAM:null;
+const CFG={
+  canopy:{tit:'El canopy',nom:'Canopy',
+    bajada:'En el viaje a El Bolsón, el curso hizo canopy. Ahora sos parte del equipo que diseña dispositivos para la base del canopy.',
+    luces:[['roja','#E5413A'],['verde','#2FB35E']],buzzer:true,boton:true,base:500,
+    foto:'bolson-canopy',quieto:'La plataforma de llegada, sin nadie',
+    creditos:'Foto del canopy: de la profe.'},
+  huemul:{tit:'El huemul en la ruta',nom:'Huemul',
+    bajada:'En una curva del Camino de los Siete Lagos, guardaparques vieron huemules cruzando la ruta. Ahora sos parte del equipo que diseña un dispositivo para cuidarlos.',
+    luces:[['del cartel','#F2B705']],buzzer:false,boton:false,base:600,
+    foto:'ruta-siete-lagos',quieto:'La curva, sin nada cerca',
+    creditos:'Fotos: «Huemul macho (Hippocamelus bisulcus)», Alejandro Aguilar C., CC BY 4.0; «Camino de los Siete Lagos», Albasmalko, dominio público. Wikimedia Commons.'},
+};
+const C=V?CFG[V]:null;
+
+/* ================= el buzón ================= */
+// abierta desde la notebook de la profe (buzon-aula.py), manda ahí y no a Google
+const EN_AULA=location.protocol==='http:';
+const URL_BUZON=EN_AULA?'/buzon':'https://script.google.com/macros/s/AKfycbzLxvvU5Nw5Zx1yKyeb9z7WB1b2AQD8x7FcPpFznLSr3K8kImnVx4dNrX1Z0WntVigUjg/exec';
+const K_DAT='pps.datos.v1', K_EST='fort2do.'+(V||'x')+'.v1';
+function cola(){const a=LS.get(K_DAT,[]);return Array.isArray(a)?a:[]}
+let enviando=false;
+async function enviarPendientes(){
+  if(enviando)return;enviando=true;
+  try{
+    for(const t of cola().filter(t=>t.sala&&t.sala.startsWith('fort2do')&&!t.enviada)){
+      try{
+        await fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)});
+        const a=cola();const x=a.find(y=>y.id===t.id);if(x){x.enviada=true;LS.set(K_DAT,a)}
+        if(E.mand&&E.mand[t.paso]===t.id){E.ok[t.paso]=true;guardar()}
+      }catch(e){}
+    }
+  }finally{enviando=false;pintarLlego()}
+}
+setInterval(enviarPendientes,20000);
+window.addEventListener('online',enviarPendientes);
+
+function mandar(paso,titulo,ejs){
+  const autos=ejs.filter(x=>x.t==='auto'||x.t==='programa');
+  const t={id:nuevoId('h'),alumno:E.nombre,anio:'2do',fecha:hoy(),ts:new Date().toISOString(),
+    sala:'fort2do'+V+'-'+paso,salaNom:C.tit+' · '+titulo,modo:'practica',
+    total:autos.length,resueltos:autos.filter(x=>x.ok).length,sinAyuda:autos.filter(x=>x.ok1).length,
+    pistas:ejs.reduce((s,x)=>s+(x.p||0),0),salteadas:ejs.filter(x=>x.s).length,
+    seg:Math.round((Date.now()-(E.t0[paso]||Date.now()))/1000),paso,ejs};
+  const a=cola();a.push(t,...filasRespuesta(t,'r'));LS.set(K_DAT,a);
+  E.mand[paso]=t.id;E.ok[paso]=false;guardar();pintarLlego();enviarPendientes();
+}
+// El buzón publicado sólo escribe la hoja «Tandas»: cada respuesta va además como
+// una fila propia, con la pregunta y lo que respondió (o el programa) en la columna «Sala».
+function filasRespuesta(t,pre){
+  return (t.ejs||[]).map((x,i)=>({id:pre+t.id+'-'+i,alumno:t.alumno,anio:'2do',fecha:t.fecha,ts:t.ts,
+    sala:'fort2do-resp',salaNom:(C.nom+' · '+x.c+' → '+x.q).slice(0,900),modo:'practica',
+    total:1,resueltos:x.ok?1:0,sinAyuda:x.ok1?1:0,pistas:x.p||0,salteadas:x.s?1:0,seg:t.seg||0}));
+}
+function pintarLlego(){
+  const s=document.querySelector('.llego[data-paso]');if(!s)return;
+  const p=s.dataset.paso;
+  if(!E.mand[p]){s.textContent='';s.className='llego';return}
+  const ida=cola().find(t=>t.id===E.mand[p]);
+  if(ida&&ida.enviada){s.textContent='✓ Le llegó a la profe';s.className='llego si'}
+  else{s.textContent='Mandando… (si no hay internet, se manda sola cuando vuelva)';s.className='llego'}
+}
+
+/* ================= estado ================= */
+let E=LS.get(K_EST,null)||{};
+function limpio(){return {nombre:'',paso:0,max:0,r:{},mand:{},ok:{},t0:{},progs:{},int:{},pis:{}}}
+if(!E.r)E=limpio();
+function guardar(){LS.set(K_EST,E)}
+
+/* ================= bloques ================= */
+const SONIDOS={corto:[[880,150]],largo:[[440,600]],sirena:[[660,200],[880,200],[660,200],[880,200]]};
+const BLOQUES=[
+  {t:'prender',c:'salida',txt:'prender luz',nuevo:()=>({t:'prender',l:1})},
+  {t:'apagar',c:'salida',txt:'apagar luz',nuevo:()=>({t:'apagar',l:1})},
+  {t:'sonar',c:'salida',txt:'sonar',nuevo:()=>({t:'sonar',s:'sirena'}),solo:'canopy'},
+  {t:'esperar',c:'control',txt:'esperar',nuevo:()=>({t:'esperar',n:1})},
+  {t:'sidist',c:'sensor',txt:'si la distancia es menor que… si no…',nuevo:()=>({t:'sidist',n:10,si:[],no:[]})},
+  {t:'sumar',c:'var',txt:'sumar 1 al contador',nuevo:()=>({t:'sumar'}),v:1},
+  {t:'cero',c:'var',txt:'volver el contador a 0',nuevo:()=>({t:'cero'}),v:1},
+  {t:'sicont',c:'var',txt:'si el contador es… si no…',nuevo:()=>({t:'sicont',n:3,si:[],no:[]}),v:1},
+];
+const POR_T=Object.fromEntries(BLOQUES.map(b=>[b.t,b]));
+const EVENTOS=[
+  {k:'empezar',cls:'empezar',txt:'al encender',fija:true},
+  {k:'siempre',cls:'siempre',txt:'siempre, una y otra vez'},
+  {k:'boton',cls:'',txt:'cuando aprietan el botón',solo:'canopy'},
+];
+const eventos=()=>EVENTOS.filter(ev=>!ev.solo||ev.solo===V);
+const nLuz=l=>C.luces[l-1]?C.luces[l-1][0]:'?';
+
+// el programa contado en palabras, para la planilla
+function enPalabras(pr){
+  const paso=p=>{switch(p.t){
+    case 'prender':return 'prender '+nLuz(p.l);case 'apagar':return 'apagar '+nLuz(p.l);
+    case 'sonar':return 'sonar '+p.s;case 'esperar':return 'esperar '+p.n+' s';
+    case 'sidist':return 'si distancia < '+p.n+' cm ['+lista(p.si)+'] si no ['+lista(p.no)+']';
+    case 'sumar':return 'contador +1';case 'cero':return 'contador = 0';
+    case 'sicont':return 'si contador es '+p.n+' ['+lista(p.si)+'] si no ['+lista(p.no)+']';}};
+  const lista=l=>(l||[]).map(paso).join('; ');
+  return eventos().filter(ev=>pr[ev.k]&&(pr[ev.k].length||ev.k!=='empezar')).map(ev=>ev.txt.toUpperCase()+': '+(lista(pr[ev.k])||'(nada)')).join(' | ')||'(vacío)';
+}
+
+let prog=null, destino=null, conVar=false, alCambiar=()=>{};
+function selLuz(p){const s=el('select');C.luces.forEach(([n],i)=>{const o=el('option',null,n);o.value=i+1;s.append(o)});s.value=p.l;s.onchange=()=>{p.l=+s.value;cambio()};return s}
+function numero(p,k,min,max,paso){const i=el('input');i.type='number';i.min=min;i.max=max;i.step=paso;i.value=p[k];i.onchange=()=>{let v=parseFloat(i.value);if(isNaN(v))v=min;v=Math.max(min,Math.min(max,v));p[k]=v;i.value=v;cambio()};return i}
+const sp=s=>el('span',null,s);
+function dibujarPaso(p,lista,idx){
+  const b=POR_T[p.t],caja=el('div','blk'),li=el('div','linea '+b.c);
+  li.dataset.id=p._id=p._id||Math.random().toString(36).slice(2);
+  switch(p.t){
+    case 'prender':li.append(sp('prender luz'),selLuz(p));break;
+    case 'apagar':li.append(sp('apagar luz'),selLuz(p));break;
+    case 'sonar':{li.append(sp('sonar'));const s=el('select');Object.keys(SONIDOS).forEach(v=>s.append(el('option',null,v)));s.value=p.s;s.onchange=()=>{p.s=s.value;cambio()};li.append(s);break}
+    case 'esperar':li.append(sp('esperar'),numero(p,'n',0.5,30,0.5),sp('segundos'));break;
+    case 'sidist':{li.append(sp('si la distancia es menor que'));const n=numero(p,'n',0,1000,10);n.style.width='5em';li.append(n,sp('cm'));break}
+    case 'sumar':li.append(sp('sumar 1 al contador'));break;
+    case 'cero':li.append(sp('volver el contador a 0'));break;
+    case 'sicont':li.append(sp('si el contador es'),numero(p,'n',1,50,1));break;
+  }
+  const x=el('button','x','✕');x.title='Sacar este bloque';x.setAttribute('aria-label','Sacar este bloque');
+  x.onclick=()=>{lista.splice(idx,1);cambio()};li.append(x);caja.append(li);
+  if(p.si){const cls='sub '+(b.c==='var'?'var':'');caja.append(dibujarLista(p.si,cls),el('div','sino','si no'),dibujarLista(p.no,cls))}
+  return caja;
+}
+function dibujarLista(lista,cls){
+  const d=el('div',cls);lista.forEach((p,i)=>d.append(dibujarPaso(p,lista,i)));
+  const a=el('button','agregar'+(destino===lista?' activo':''),'+ agregar');a.type='button';
+  a.onclick=()=>{destino=destino===lista?null:lista;dibujarProg()};d.append(a);
+  if(destino===lista){const pal=el('div','paleta');
+    BLOQUES.filter(b=>(conVar||!b.v)&&(!b.solo||b.solo===V)).forEach(b=>{const bt=el('button',b.c,b.txt);bt.type='button';bt.onclick=()=>{lista.push(b.nuevo());destino=null;cambio()};pal.append(bt)});
+    d.append(pal)}
+  return d;
+}
+function dibujarProg(){
+  const PG=$('programa');if(!PG)return;PG.innerHTML='';
+  for(const ev of eventos()){
+    if(!prog[ev.k]){if(ev.fija)prog[ev.k]=[];else continue}
+    const e=el('div','evento'),c=el('div','cab '+ev.cls);c.append(sp(ev.txt));
+    if(!ev.fija){const x=el('button','x','✕');x.setAttribute('aria-label','Sacar '+ev.txt);x.onclick=()=>{delete prog[ev.k];cambio()};c.append(x)}
+    e.append(c,dibujarLista(prog[ev.k],'lista '+ev.cls));PG.append(e);
+  }
+  const N=$('nuevos');N.innerHTML='';
+  eventos().filter(ev=>!prog[ev.k]).forEach(ev=>{const b=el('button','btn','+ '+ev.txt);b.type='button';b.onclick=()=>{prog[ev.k]=[];cambio()};N.append(b)});
+}
+function cambio(){alCambiar();dibujarProg()}
+
+/* ================= correr en el papel (para corregir) ================= */
+// tiempo simulado: «esperar» y «sonar» hacen pasar el tiempo; lo que mide el sensor depende del tiempo.
+const durSon=s=>SONIDOS[s].reduce((a,[,ms])=>a+ms,0)/1000;
+function maquina(pr,distEn){
+  const S={L:[0,0],t:0,c:0,primerSon:null};
+  function run(l){for(const p of l||[])switch(p.t){
+    case 'prender':S.L[p.l-1]=1;break;
+    case 'apagar':S.L[p.l-1]=0;break;
+    case 'sonar':if(S.primerSon==null)S.primerSon=S.t;S.t+=durSon(p.s);break;
+    case 'esperar':S.t+=p.n;break;
+    case 'sidist':run(distEn(S.t)<p.n?p.si:p.no);break;
+    case 'sumar':S.c++;break;case 'cero':S.c=0;break;
+    case 'sicont':run(S.c===p.n?p.si:p.no);break;}}
+  return {S,run};
+}
+// corre todo hasta el segundo T. botones: cuándo aprietan. fotos: cuándo se mira cómo están las luces.
+function simular(pr,distEn,botones,T,fotos){
+  const {S,run}=maquina(pr,distEn);run(pr.empezar);
+  const bs=[...(botones||[])],fs=[...(fotos||[])].sort((a,b)=>a-b),snap={};let n=0;
+  const mirar=()=>{while(fs.length&&fs[0]<=S.t){snap[fs.shift()]={L:[...S.L],c:S.c}}};
+  while(S.t<T&&n++<9000){
+    mirar();
+    if(bs.length&&bs[0]<=S.t){bs.shift();if(pr.boton)run(pr.boton);mirar()}
+    if(pr.siempre)run(pr.siempre);
+    S.t+=0.02;
+  }
+  mirar();fs.forEach(f=>snap[f]={L:[...S.L],c:S.c});
+  return {S,snap};
+}
+function bloques(l,out=[]){for(const p of l||[]){out.push(p);if(p.si){bloques(p.si,out);bloques(p.no,out)}}return out}
+const todos=pr=>[...bloques(pr.empezar),...bloques(pr.siempre),...bloques(pr.boton)];
+const enSiempre=(pr,t)=>bloques(pr.siempre).filter(p=>p.t===t);
+
+// Los correctores marcan bien todo lo que funciona: lo indispensable frena,
+// y lo que haría quedar mejor el dispositivo va como consejo.
+let CONSEJOS=[];
+function estructura(pr,donde){
+  if(!todos(pr).some(p=>p.t==='sidist'))return 'Falta la pregunta del sensor: «si la distancia es menor que…».';
+  if(!enSiempre(pr,'sidist').length)return `Poné la pregunta adentro de «siempre»: así el sensor mira ${donde} todo el tiempo, no una sola vez.`;
+  return null;
+}
+const umbral=pr=>Math.min(...enSiempre(pr,'sidist').map(p=>p.n));
+
+// canopy: el sensor mide 500 sin nadie, 200 si pasa quien guía, 60 si llega alguien colgado del cable
+const distCanopy=t=>(t>=4&&t<5.5)?200:(t>=9&&t<12)?60:500;
+function revisarCanopy(pr){
+  CONSEJOS=[];
+  const e=estructura(pr,'la llegada');if(e)return [e];
+  if(!pr.boton)return ['Falta «cuando aprietan el botón»: es lo que avisa que salió alguien.'];
+  const n=umbral(pr);
+  if(n<=60)return [`Mirá el número: quien llega colgada del cable está a 60 cm, y con «menor que ${n}» el sensor no la ve.`];
+  if(n>200)return [`Mirá el número: quien guía pasa caminando a 200 cm, y con «menor que ${n}» el dispositivo cree que llegó alguien.`];
+  const {snap:s}=simular(pr,distCanopy,[1],15,[0.5,2,8,11,14]);
+  if(!s[2].L[0])return ['Quien guía apretó el botón (salió alguien) y no se prendió la roja.'];
+  if(!s[2].L[1]&&s[8].L[1])return ['La persona todavía va por el cable y se prendió la verde.'];
+  if(!s[11].L[1])return ['Llegó la persona y no se prendió la verde.'];
+  if(!s[14].L[1])return ['La persona se bajó de la plataforma y la verde se apagó: ahora nadie puede salir. ¿Qué tiene que hacer el «si no»?'];
+  if(s[2].L[1])CONSEJOS.push('Cuando sale alguien, apagá la verde: si no, quedan las dos prendidas.');
+  if(s[11].L[0])CONSEJOS.push('Cuando llega, apagá la roja.');
+  if(!s[0.5].L[1])CONSEJOS.push('Al encender, prendé la verde: la línea empieza libre.');
+  return [];
+}
+const N_GRUPO=8;
+function revisarCanopyCuenta(pr){
+  const mal=revisarCanopy(pr);if(mal.length)return mal;const c0=CONSEJOS;
+  if(!todos(pr).some(p=>p.t==='sumar'))return ['Falta contar: «sumar 1 al contador».'];
+  const bots=[...Array(N_GRUPO)].map((_,k)=>1+10*k);
+  const dist=t=>{const k=Math.floor(t/10),r=t-10*k;return (k<N_GRUPO&&r>=7)?60:500};
+  const {S}=simular(pr,dist,bots,N_GRUPO*10+5,[]);
+  if(S.c>N_GRUPO+1)return [`Cruzaron ${N_GRUPO} y el contador marca ${S.c}. Mientras la persona está frente al sensor, el programa suma una y otra vez. ¿Dónde pasa una sola vez por persona?`];
+  if(S.c<N_GRUPO)return [`Cruzaron ${N_GRUPO} y el contador marca ${S.c}.`];
+  if(!todos(pr).some(p=>p.t==='sicont'))return ['Falta la pregunta «si el contador es…», para que suene cuando cruzaron todos.'];
+  if(S.primerSon!=null&&S.primerSon<bots[N_GRUPO-1])return [`Sonó antes de que salieran los ${N_GRUPO}. Mirá el número del contador.`];
+  if(S.primerSon==null)return [`Cruzaron los ${N_GRUPO} y no sonó.`];
+  CONSEJOS=c0;return [];
+}
+// huemul: el sensor mide 600 sin nada, 400 si pasa un auto, 150 si hay un huemul en la banquina
+const distHuemul=t=>(t>=2&&t<6)?150:(t>=9&&t<10.2)?400:600;
+function revisarHuemul(pr){
+  CONSEJOS=[];
+  const e=estructura(pr,'la banquina');if(e)return [e];
+  const n=umbral(pr);
+  if(n<=150)return [`Mirá el número: el huemul está a 150 cm, y con «menor que ${n}» el sensor no lo ve.`];
+  if(n>400)return [`Mirá el número: los autos pasan a 400 cm, y con «menor que ${n}» el cartel se prende con cada auto.`];
+  const {snap:s}=simular(pr,distHuemul,[],12,[1,4,8,9.6]);
+  if(s[1].L[0])return ['No hay nada cerca y el cartel ya está prendido.'];
+  if(!s[4].L[0])return ['Hay un huemul en la banquina y el cartel no se prende.'];
+  if(s[8].L[0])return ['El huemul ya se fue y el cartel sigue prendido. Si queda siempre prendido, quien maneja deja de mirarlo.'];
+  if(s[9.6].L[0])return ['Pasó un auto y se prendió el cartel.'];
+  return [];
+}
+function revisarHuemulCuenta(pr){
+  const mal=revisarHuemul(pr);if(mal.length)return mal;
+  if(!enSiempre(pr,'sumar').length)return ['Falta contar: «sumar 1 al contador», adentro del «sí».'];
+  const dist=t=>((t>=2&&t<5.5)||(t>=12&&t<15.5))?150:(t>=8&&t<9)?400:600;
+  const {S}=simular(pr,dist,[],20,[]);
+  if(S.c>3)return [`Pasaron 2 huemules y el contador marca ${S.c}. Mientras el huemul está ahí, el programa pasa por el «sí» una y otra vez, y suma cada vez.`];
+  if(S.c<2)return [`Pasaron 2 huemules y el contador marca ${S.c}.`];
+  return [];
+}
+
+/* ================= el lugar en pantalla (para probar) ================= */
+let corriendo=0, apretado=false, contador=0, audio=null, cosas=[], reloj=null;
+const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+async function espera(ms,id){const fin=Date.now()+ms;while(Date.now()<fin){if(id!==corriendo)throw 'apagado';await dormir(Math.min(20,fin-Date.now()))}}
+function pitar(f,ms){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+ms/1000)}catch(e){}
+  const b=$('buzzer');if(b){b.classList.add('suena');setTimeout(()=>b.classList.remove('suena'),ms)}}
+function luz(i,on){const l=document.querySelectorAll('.luz')[i];if(l)l.classList.toggle('on',on)}
+function marcar(p,on){const e=document.querySelector(`.linea[data-id="${p._id}"]`);if(e)e.classList.toggle('activa',on)}
+function pintarCont(){const c=$('cont');if(c)c.textContent=contador}
+// lo que tiene adelante el sensor ahora: lo más cerca de lo que está pasando
+function ahora(){const t=Date.now();cosas=cosas.filter(x=>x.hasta>t);
+  const act=cosas.filter(x=>x.desde<=t).sort((a,b)=>a.d-b.d)[0];
+  return act||{d:C.base,txt:C.quieto,foto:C.foto}}
+const lectura=()=>ahora().d;
+function pintarLugar(){const a=ahora(),i=$('simfoto');if(!i){clearInterval(reloj);reloj=null;return}
+  $('lect').textContent='Sensor · '+a.d+' cm';$('simtxt').textContent=a.txt;
+  const f='img/'+(a.foto||C.foto)+'.jpg';if(!i.src.endsWith(f))i.src=f}
+async function correr(l,id){for(const p of l||[]){if(id!==corriendo)throw 'apagado';marcar(p,true);
+  switch(p.t){
+    case 'prender':luz(p.l-1,true);break;case 'apagar':luz(p.l-1,false);break;
+    case 'sonar':for(const [f,ms] of SONIDOS[p.s]){pitar(f,ms);await espera(ms,id)}break;
+    case 'esperar':await espera(p.n*1000,id);break;
+    case 'sidist':marcar(p,false);await correr(lectura()<p.n?p.si:p.no,id);break;
+    case 'sumar':contador++;pintarCont();break;case 'cero':contador=0;pintarCont();break;
+    case 'sicont':marcar(p,false);await correr(contador===p.n?p.si:p.no,id);break;}
+  marcar(p,false)}}
+async function encender(){
+  apagar();const id=corriendo=Date.now();contador=0;apretado=false;pintarCont();
+  $('estado').textContent='Encendido';
+  try{await correr(prog.empezar,id);
+    while(id===corriendo){
+      if(prog.siempre)await correr(prog.siempre,id);
+      if(prog.boton&&apretado){apretado=false;await correr(prog.boton,id)}
+      await espera(15,id)}
+  }catch(e){if(e!=='apagado')throw e}
+}
+function apagar(){corriendo=0;[0,1].forEach(i=>luz(i,false));document.querySelectorAll('.linea.activa').forEach(e=>e.classList.remove('activa'));const s=$('estado');if(s)s.textContent=''}
+const BUZ=`<div class="pz"><div class="bz" id="buzzer"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h7l9-8v26l-9-8H7z"/><path d="M30 18c3 3.5 3 8.5 0 12M35 13c6 6 6 16 0 22"/></svg></div><span>buzzer</span></div>`;
+function panelLugar(){
+  const s=el('section','base');s.setAttribute('aria-label','Para probar el dispositivo');cosas=[];
+  const luces=V==='huemul'
+    ?`<div class="pz"><div class="luz cartel" style="--c:${C.luces[0][1]}">¡CUIDADO!<br>HUEMULES</div><span>el cartel</span></div>`
+    :C.luces.map(([n,c])=>`<div class="pz"><div class="luz" style="--c:${c}"></div><span>luz ${n}</span></div>`).join('')+BUZ;
+  s.innerHTML=`<div class="escena-sim"><img id="simfoto" src="img/${C.foto}.jpg" alt=""><div class="chip" id="lect"></div><div class="estado-sim" id="simtxt"></div></div>
+    <div class="tablero"><div class="rot" style="color:#cfc8e6">${V==='canopy'?'En la plataforma de salida':'Al costado de la ruta'}</div>
+      <div class="luces">${luces}${conVar?'<div class="pz"><div class="cont" id="cont">0</div><span>contador</span></div>':''}</div></div>`;
+  const c=el('div','ctrl');
+  const boton=(txt,fn)=>{const b=el('button',null,txt);b.type='button';b.onclick=fn;c.append(b)};
+  const pasa=(ms,d,txt,foto,demora=0)=>{const t=Date.now()+demora;cosas.push({desde:t,hasta:t+ms,d,txt,foto})};
+  if(V==='canopy'){
+    boton('Largar a alguien (botón)',()=>{if(corriendo)apretado=true;pasa(6000,500,'Va por el cable… desde la llegada todavía no se la ve');pasa(3000,60,'¡Llegó a la plataforma de llegada!',null,6000)});
+    boton('Pasa quien guía',()=>pasa(1500,200,'Quien guía camina por la plataforma de llegada'));
+  }else{
+    boton('Se acerca un huemul',()=>pasa(4000,150,'Un huemul en la banquina','huemul'));
+    boton('Pasa un auto',()=>pasa(1200,400,'Pasa un auto por la ruta'));
+  }
+  s.append(c);
+  const f=el('div','fila');f.style.justifyContent='center';
+  const on=el('button','btn lleno','▶ Encender');on.type='button';on.onclick=encender;
+  const off=el('button','btn','■ Apagar');off.type='button';off.onclick=apagar;
+  const st=el('span','etq');st.id='estado';
+  f.append(on,off,st);s.append(f);
+  if(!reloj)reloj=setInterval(pintarLugar,100);setTimeout(pintarLugar,0);
+  return s;
+}
+
+/* ================= los pasos ================= */
+const MAL_ROJO=b=>{b.classList.add('mala');setTimeout(()=>b.classList.remove('mala'),700)};
+function destapar(it){let n=it.nextElementSibling;while(n){if(n.classList.contains('item')){n.hidden=false;if(n.dataset.ok!=='1')break}n=n.nextElementSibling}}
+function opcion(cont,clave,preg,ops,ok,despues){
+  const it=el('div','item');it.append(el('p',null,preg));const o=el('div','opc');
+  const r=E.r[clave]||(E.r[clave]={i:0,ok:false,elegida:null});
+  if(cont._bloq)it.hidden=true; if(!r.ok)cont._bloq=true; it.dataset.ok=r.ok?'1':'';
+  const res=el('p','res');
+  ops.forEach((t,k)=>{const b=el('button',null,t);b.type='button';
+    if(r.ok&&k===ok){b.setAttribute('aria-pressed','true')}
+    b.disabled=r.ok;
+    b.onclick=()=>{r.i++;r.elegida=t;
+      if(k===ok){r.ok=true;r.ok1=r.i===1;guardar();o.querySelectorAll('button').forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');res.className='res bien';res.textContent='✓ '+(despues||'¡Sí!');it.dataset.ok='1';destapar(it)}
+      else{guardar();MAL_ROJO(b);res.className='res mal';res.textContent='Mmm, no. Probá otra.'}};
+    o.append(b)});
+  if(r.ok){res.className='res bien';res.textContent='✓ '+(despues||'¡Sí!')}
+  it.append(o,res);cont.append(it);
+  return ()=>({c:preg,t:'auto',q:r.ok?ops[ok]:(r.elegida||'(no respondió)'),i:r.i,ok:!!r.ok,ok1:!!r.ok1,p:0,s:!r.ok,sg:0});
+}
+function texto(cont,clave,preg,ayuda,ph){
+  const it=el('label','item');it.style.display='block';it.append(el('p',null,preg));
+  if(cont._bloq)it.hidden=true; it.dataset.ok='1';
+  if(ayuda)it.append(el('p','ayuda',ayuda));
+  const t=el('textarea');t.placeholder=ph||'';t.value=E.r[clave]||'';t.oninput=()=>{E.r[clave]=t.value;guardar()};
+  it.append(t);cont.append(it);
+  return ()=>{const v=(E.r[clave]||'').trim();return {c:preg,t:'texto',q:v||'(sin responder)',i:1,ok:!!v,ok1:!!v,p:0,s:!v,sg:0}};
+}
+function escena(cont,img,frases){
+  const e=el('div','escena');const d=el('div','dib');d.innerHTML=img;const f=el('div','frases');
+  frases.forEach(x=>{const p=el('p');p.innerHTML=x;f.append(p)});e.append(d,f);cont.append(e);
+}
+const FOTO=(n,alt)=>`<img src="img/${n}.jpg" alt="${alt}">`;
+const PT=c=>`<span class="pt ${c}"></span>`;
+function meta(cont,filas){const m=el('div','meta');filas.forEach(x=>{const p=el('p');p.innerHTML=x;m.append(p)});cont.append(m)}
+// dos reglas «si… entonces…», escritas
+function reglas(cont,preg,ayuda,ph){
+  const it=el('div','item');it.append(el('p',null,preg),el('p','ayuda',ayuda));
+  const fila=n=>{const g=el('div','si-ent');
+    const a=el('input');a.type='text';a.placeholder=n?'…':ph[0];a.value=E.r['g'+n+'a']||'';a.oninput=()=>{E.r['g'+n+'a']=a.value;guardar()};
+    const b=el('input');b.type='text';b.placeholder=n?'…':ph[1];b.value=E.r['g'+n+'b']||'';b.oninput=()=>{E.r['g'+n+'b']=b.value;guardar()};
+    a.setAttribute('aria-label','Si…');b.setAttribute('aria-label','entonces…');
+    g.append(el('b',null,'Si'),a,el('b',null,'entonces'),b);return g};
+  it.append(fila(0),fila(1));cont.append(it);
+  return ()=>[0,1].map(n=>{const a=(E.r['g'+n+'a']||'').trim(),b=(E.r['g'+n+'b']||'').trim();const v=a||b?`Si ${a||'…'}, entonces ${b||'…'}`:'';
+    return {c:'Regla '+(n+1)+' (si… entonces…)',t:'texto',q:v||'(sin responder)',i:1,ok:!!(a&&b),ok1:!!(a&&b),p:0,s:!v,sg:0}});
+}
+function pistas(cont,clave,lista){
+  const it=el('div','item');it.append(el('p',null,'Investigá el lugar. Tocá cada pista.'));
+  const vistas=E.r[clave]||(E.r[clave]=[]);
+  if(cont._bloq)it.hidden=true; const todas=()=>lista.every((_,i)=>vistas.includes(i));
+  if(!todas())cont._bloq=true; it.dataset.ok=todas()?'1':'';
+  const g=el('div','pistas');
+  lista.forEach(([tit,txt],i)=>{const b=el('button','pcarta');b.type='button';
+    const pinta=()=>{b.innerHTML='';const v=vistas.includes(i);b.classList.toggle('vista',v);
+      b.append(el('span','pnum','Pista '+(i+1)),el('b',null,tit));if(v)b.append(el('span','ptxt',txt));else b.append(el('span','ptap','tocá para ver'))};
+    b.onclick=()=>{if(!vistas.includes(i)){vistas.push(i);guardar();pinta();if(todas()&&it.dataset.ok!=='1'){it.dataset.ok='1';destapar(it)}}};
+    pinta();g.append(b)});
+  it.append(g);cont.append(it);
+  return ()=>({c:'Pistas que investigó',t:'texto',q:vistas.length+' de '+lista.length,i:1,ok:todas(),ok1:todas(),p:0,s:!vistas.length,sg:0});
+}
+function caja(cont,clave,herr,revisa){
+  const it=el('div','item');it.append(el('p',null,'Abrí tu caja de herramientas. ¿Qué vas a usar? Elegí todo lo que haga falta.'));
+  const r=E.r[clave]||(E.r[clave]={i:0,ok:false,sel:[]});
+  if(cont._bloq)it.hidden=true; if(!r.ok)cont._bloq=true; it.dataset.ok=r.ok?'1':'';
+  const bx=el('div','cajah');const g=el('div','herr');
+  herr.forEach(h=>{const b=el('button',null,h);b.type='button';b.setAttribute('aria-pressed',r.sel.includes(h));b.disabled=r.ok;
+    b.onclick=()=>{const k=r.sel.indexOf(h);if(k<0)r.sel.push(h);else r.sel.splice(k,1);b.setAttribute('aria-pressed',k<0);guardar()};g.append(b)});
+  bx.append(el('div','cajat','Tu caja de herramientas'),g);
+  const ok=el('button','btn lleno','Listo, uso estas');ok.type='button';ok.hidden=r.ok;
+  const res=el('p','res');
+  ok.onclick=()=>{r.i++;const mal=revisa(r.sel);
+    if(!mal){r.ok=true;r.ok1=r.i===1;guardar();g.querySelectorAll('button').forEach(x=>x.disabled=true);ok.hidden=true;res.className='res bien';res.textContent='✓ ¡Con eso alcanza!';it.dataset.ok='1';destapar(it)}
+    else{guardar();res.className='res mal';res.textContent=mal}};
+  if(r.ok){res.className='res bien';res.textContent='✓ ¡Con eso alcanza!'}
+  it.append(bx,ok,res);cont.append(it);
+  return ()=>({c:'Caja de herramientas: qué eligió',t:'auto',q:r.sel.join(', ')||'(nada)',i:r.i,ok:!!r.ok,ok1:!!r.ok1,p:0,s:!r.ok,sg:0});
+}
+
+const PROG_INICIO={
+  canopy:()=>({empezar:[],siempre:[]}),
+  canopyCuenta:()=>copia(E.progs.canopy||{empezar:[],siempre:[]}),
+  huemul:()=>({empezar:[],siempre:[]}),
+  huemulCuenta:()=>copia(E.progs.huemul||{empezar:[],siempre:[]}),
+};
+const PISTAS={
+  canopy:['Cuando aprietan el botón (salió alguien): prender la roja. En «siempre»: si la distancia es menor que 100, prender la verde.','El «si no» puede quedar vacío: si no hay nadie en la llegada, la luz se queda como estaba.'],
+  canopyCuenta:['¿Por dónde pasa el programa una sola vez por persona? Por el botón: ahí va «sumar 1 al contador».','Después de sumar: «si el contador es '+N_GRUPO+'» → sonar.'],
+  huemul:['Adentro de «siempre»: «si la distancia es menor que 300».','En el «sí»: prender el cartel. En el «si no»: apagarlo.'],
+  huemulCuenta:['«Sumar 1 al contador» va en el «sí», junto con prender el cartel.','Mientras el huemul está, el programa pasa por el «sí» muchas veces. Después de sumar: «esperar 5 segundos».'],
+};
+const NOMBRE_PROG={canopy:'Programa · la línea libre',canopyCuenta:'Programa · todo el grupo',huemul:'Programa · el cartel',huemulCuenta:'Programa · contar los cruces'};
+const REVISA={canopy:revisarCanopy,canopyCuenta:revisarCanopyCuenta,huemul:revisarHuemul,huemulCuenta:revisarHuemulCuenta};
+function armar(cont,k,conV){
+  conVar=conV;destino=null;
+  prog=E.progs[k]?copia(E.progs[k]):PROG_INICIO[k]();
+  alCambiar=()=>{E.progs[k]=copia(prog);guardar()};
+  const tr=el('div','trabajo');
+  const izq=el('section');izq.append(el('h3',null,'El programa'),el('p','ayuda','Tocá «+ agregar» para poner un bloque.'));
+  const pg=el('div');pg.id='programa';const nv=el('div','nuevos');nv.id='nuevos';izq.append(pg,nv);
+  const der=el('div');der.append(el('h3',null,'Probalo'),panelLugar());
+  tr.append(izq,der);cont.append(tr);
+  const s=E.int[k]||(E.int[k]={i:0,ok:false});
+  const rv=el('div','revisar'),f=el('div','fila');
+  const bc=el('button','btn lleno grande','¿Anda? Comprobar');bc.type='button';
+  const bp=el('button','btn','Una pista');bp.type='button';
+  f.append(bc,bp);const out=el('div');const pis=el('div');rv.append(f,out,pis);cont.append(rv);
+  const mostrarPistas=()=>{pis.innerHTML='';for(let i=0;i<(E.pis[k]||0);i++)pis.append(el('div','pista',PISTAS[k][i]));bp.hidden=(E.pis[k]||0)>=PISTAS[k].length||s.ok};
+  const mostrar=mal=>{out.innerHTML='';if(s.ok){out.append(el('p','res bien','✓ ¡Anda! El dispositivo hace lo que tiene que hacer.'));bp.hidden=true;
+      if(mal&&CONSEJOS.length){out.append(el('p','ayuda','Si querés, para que quede todavía mejor:'));const ul=el('ul');CONSEJOS.forEach(m=>ul.append(el('li',null,m)));out.append(ul)}return}
+    if(!mal)return;out.append(el('p','res mal','Todavía no:'));const ul=el('ul');mal.slice(0,1).forEach(m=>ul.append(el('li',null,m)));out.append(ul)};
+  bc.onclick=()=>{apagar();const mal=REVISA[k](prog);
+    if(!s.ok){s.i++;s.ok=!mal.length;s.ok1=s.ok&&s.i===1&&!(E.pis[k]);s.pg=enPalabras(prog)}
+    guardar();mostrar(mal);
+    mandar(E.paso,PASOS[E.paso].t,[progEj(k,mal)]);
+  };
+  bp.onclick=()=>{E.pis[k]=(E.pis[k]||0)+1;guardar();mostrarPistas()};
+  mostrarPistas();mostrar(null);dibujarProg();
+  return ()=>progEj(k,s.ok?[]:REVISA[k](prog));
+}
+function progEj(k,mal){
+  const s=E.int[k]||{i:0};const pr=E.progs[k]||PROG_INICIO[k]();
+  return {c:NOMBRE_PROG[k],t:'programa',
+    q:enPalabras(pr)+(mal.length?'  ⟶ FALTA: '+mal[0]:'  ⟶ ANDA'+(CONSEJOS.length?' (podría mejorar: '+CONSEJOS.join(' ')+')':'')),i:s.i||0,ok:!!s.ok,ok1:!!s.ok1,p:E.pis[k]||0,s:!s.ok,sg:0};
+}
+const ES=(clave,que,ok,despues)=>c=>opcion(c,clave,que+' es…',['Entrada','Salida'],ok,despues);
+
+/* ================= El canopy ================= */
+const PASOS_CANOPY=[
+  {t:'La plataforma',g:'El canopy',f(c){
+    escena(c,FOTO('bolson-canopy','Una persona cruzando por el cable del canopy, entre los árboles'),[
+      'En El Bolsón, el curso hizo canopy: un cable entre los árboles, y una persona por vez.',
+      'En la salida, quien guía decide <b>cuándo larga</b> a la siguiente.',
+      'La base del canopy quiere un dispositivo que ayude a decidir eso.']);
+    return reglas(c,'Antes de largarte, quien guía revisaba cosas. Escribí dos reglas.','Por ejemplo: si el arnés no está enganchado, entonces no salís.',['la persona de adelante no llegó','esperás en la plataforma']);
+  }},
+  {t:'Investigar',g:'El canopy',f(c){
+    c.append(el('p','txt','Para diseñar un dispositivo, primero hay que investigar el lugar, como en una investigación de detectives.'));
+    const q=[
+      pistas(c,'pis-c',[
+        ['El cuaderno de la base','«Sábado: el viento frenó a una persona a mitad del cable. Desde la salida no se veía, y casi largamos a la siguiente.»'],
+        ['La plataforma de salida','Desde acá no se ve la llegada: el bosque la tapa. Son 300 metros de cable.'],
+        ['Quien guía en la salida','«Nos avisamos por radio. Cuando la radio falla, contamos hasta 60 y largamos.»'],
+        ['La prueba del sensor','Un sensor de distancia en la plataforma de llegada. Sin nadie mide 500 cm (el árbol de enfrente). Quien guía, caminando: 200 cm. Alguien que llega colgado del cable: 60 cm.'],
+      ]),
+      opcion(c,'c-saber','Con lo que investigaste: ¿qué necesita saber quien guía en la salida?',['Cuánto pesa cada persona','Si la persona anterior ya llegó','Si hay viento'],1,'Eso es lo que hoy no se ve.'),
+      caja(c,'caja-c',['la placa','un sensor de distancia','un botón','una luz roja','una luz verde','un buzzer','la compu','cables'],sel=>{const t=x=>sel.includes(x);
+        if(!t('un sensor de distancia'))return '¿Cómo se entera de que alguien llegó? Falta algo que mida.';
+        if(!t('un botón'))return '¿Cómo se entera de que alguien salió? Falta algo que apriete quien guía.';
+        if(!t('la placa'))return '¿Quién decide qué luz prender? Falta la placa: es el cerebro del dispositivo.';
+        if(!t('una luz roja')||!t('una luz verde'))return 'En la salida tienen que ver si se puede largar o no: faltan las dos luces.';
+        return null}),
+      opcion(c,'c-donde','¿Dónde va el sensor?',['En la salida','En la plataforma de llegada','En la mitad del cable'],1,'Ahí ve a quien llega.'),
+      opcion(c,'c-boton','¿Y el botón?',['Lo aprieta quien guía cuando larga a alguien','Frena el cable','Prende la radio'],0,'Así el dispositivo sabe que la línea está ocupada.'),
+      opcion(c,'c-umbral','En el programa va «si la distancia es menor que ___». ¿Qué número?',['50','100','300','600'],1,'Ve a quien llega (60) y no a quien guía (200).'),
+      ES('c-es-boton','El botón',0,'Entrada: le avisa algo a la placa.')(c),
+      ES('c-es-luz','La luz verde',1,'Salida: la placa la usa para avisar.')(c),
+    ];
+    return ()=>q.map(f=>f());
+  }},
+  {t:'El programa',g:'El canopy',f(c){
+    c.append(el('p','txt','Ahora, el programa que va adentro del dispositivo. Lo que investigaste:'));
+    meta(c,[PT('r')+' Quien guía aprieta el botón (salió alguien) → <b>luz roja</b>: hay que esperar',PT('v')+' El sensor ve a alguien en la llegada → <b>luz verde</b>: puede salir la siguiente persona']);
+    c.append(el('p','ayuda','Probalo: encendé, largá a alguien y mirá las luces mientras cruza.'));
+    return armar(c,'canopy',false);
+  }},
+  {t:'Todo el grupo',g:'Si seguís',f(c){
+    escena(c,FOTO('bolson-canopy','Una persona cruzando por el cable del canopy'),[
+      'Los grupos son de '+N_GRUPO+' personas.',
+      'Quien guía quiere saber cuándo cruzaron todas, sin contar con los dedos.']);
+    meta(c,['Sumá un contador: que <b>suene</b> cuando cruzaron las '+N_GRUPO+'.']);
+    c.append(el('p','ayuda','Probalo largando a varias personas y mirá el contador.'));
+    const fx=armar(c,'canopyCuenta',true);
+    const t=texto(c,'c-donde-cuenta','¿Dónde pusiste «sumar 1»? ¿Por qué ahí?','Opcional.');
+    return ()=>[fx(),t()];
+  }},
+  {t:'Lo que guarda',g:'Si seguís',f(c){
+    c.append(el('p','txt','El dispositivo ya funciona en la base del canopy. Pensá qué puede salir mal, y qué guarda.'));
+    const q1=opcion(c,'c-doble','Quien guía apretó el botón dos veces sin querer. ¿Qué pasa con el contador?',['Cuenta una persona de más','No pasa nada','Se apaga'],0,'Cuenta apretadas, no personas.');
+    const q2=texto(c,'c-datos','Si el dispositivo guarda la hora de cada salida y de cada llegada, ¿qué se sabe de cada persona?','','Por ejemplo…');
+    return ()=>[q1(),q2()];
+  }},
+];
+
+/* ================= El huemul en la ruta ================= */
+const PASOS_HUEMUL=[
+  {t:'La curva',g:'El huemul',f(c){
+    escena(c,FOTO('huemul','Un huemul macho en el bosque'),[
+      'El huemul es el ciervo de nuestro bosque. Quedan muy pocos: está en peligro de extinción.',
+      'En una curva del Camino de los Siete Lagos, a veces cruza la ruta.',
+      'El equipo de guardaparques quiere un dispositivo que avise a quien maneja.']);
+    return reglas(c,'Quien maneja por la ruta sigue reglas. Escribí dos.','Por ejemplo: si hay un cartel de curva, entonces baja la velocidad.',['cruza un animal','frena despacio']);
+  }},
+  {t:'Investigar',g:'El huemul',f(c){
+    escena(c,FOTO('ruta-siete-lagos','El Camino de los Siete Lagos, entre el lago y el bosque'),[
+      'Para diseñar un dispositivo, primero hay que <b>investigar el lugar</b>, como en una investigación de detectives.']);
+    const q=[
+      pistas(c,'pis-h',[
+        ['El registro de guardaparques','«Este año, dos huemules atropellados en la misma curva. Siempre al amanecer o al anochecer.»'],
+        ['El tramo','Una curva con bosque a los costados. Quien maneja no ve al animal hasta que lo tiene enfrente. Ahí no llega la luz eléctrica.'],
+        ['Quien maneja','«Si veo un cartel que se prende, freno. Si el cartel está siempre prendido, ya ni lo miro.»'],
+        ['La prueba del sensor','Un sensor de distancia en un poste, del lado del bosque, mirando hacia la ruta. Sin nada mide 600 cm. Un auto pasando: 400 cm. Un huemul en la banquina: 150 cm.'],
+      ]),
+      opcion(c,'h-avisar','Con lo que investigaste: ¿a quién tiene que avisar el dispositivo?',['A quien maneja por la ruta','Al huemul','A la escuela'],0,'Para que baje la velocidad a tiempo.'),
+      caja(c,'caja-h',['la placa','un sensor de distancia','un botón','un cartel con luz','un buzzer','un panel solar con batería','la compu','cables'],sel=>{const t=x=>sel.includes(x);
+        if(!t('un sensor de distancia'))return '¿Cómo se entera de que hay un huemul? Falta algo que mida.';
+        if(!t('la placa'))return '¿Quién decide si prender el cartel? Falta la placa: es el cerebro del dispositivo.';
+        if(!t('un cartel con luz'))return '¿Cómo se entera quien maneja? Falta algo que avise.';
+        if(!t('un panel solar con batería'))return '¿De dónde saca energía? Mirá la pista del tramo.';
+        return null}),
+      opcion(c,'h-donde','¿Dónde va el sensor?',['En la banquina de la curva','Adentro de cada auto','En la casa de guardaparques'],0,'Ahí ve al huemul antes de que cruce.'),
+      opcion(c,'h-cuando','¿Cuándo tiene que estar prendido el cartel?',['Siempre','Mientras hay un huemul cerca','Cuando pasa un auto'],1,'Y se apaga cuando se va: si no, nadie lo mira.'),
+      opcion(c,'h-umbral','En el programa va «si la distancia es menor que ___». ¿Qué número?',['100','300','500','700'],1,'Ve al huemul (150) y no a los autos (400).'),
+      ES('h-es-sensor','El sensor',0,'Entrada: le trae información a la placa.')(c),
+      ES('h-es-cartel','El cartel',1,'Salida: la placa lo usa para avisar.')(c),
+    ];
+    return ()=>q.map(f=>f());
+  }},
+  {t:'El programa',g:'El huemul',f(c){
+    c.append(el('p','txt','Ahora, el programa que va adentro del dispositivo. Lo que investigaste:'));
+    meta(c,[PT('a')+' El sensor ve algo cerca de la banquina → <b>se prende el cartel</b>',PT('n')+' No hay nada cerca → <b>se apaga el cartel</b>']);
+    c.append(el('p','ayuda','Probalo: encendé, hacé que se acerque un huemul y que pase un auto.'));
+    return armar(c,'huemul',false);
+  }},
+  {t:'Contar los cruces',g:'Si seguís',f(c){
+    escena(c,FOTO('huemul','Un huemul macho en el bosque'),[
+      'Al equipo de guardaparques le sirve saber cuántas veces se acercan los huemules a la ruta.',
+      'Así saben en qué época el tramo es más peligroso.']);
+    meta(c,['Sumá un contador: <b>uno por cada huemul</b> que se acerca.']);
+    c.append(el('p','ayuda','Probalo con «Se acerca un huemul» y mirá el contador.'));
+    const fx=armar(c,'huemulCuenta',true);
+    const t=texto(c,'h-arreglo','¿Qué le cambiaste para que cuente bien?','Opcional.');
+    return ()=>[fx(),t()];
+  }},
+  {t:'Lo que guarda',g:'Si seguís',f(c){
+    c.append(el('p','txt','El dispositivo ya funciona en la curva. Pensá qué puede salir mal, y qué guarda.'));
+    const q1=opcion(c,'h-perro','Un perro se echó al lado del poste toda la tarde. ¿Qué pasa con el cartel?',['Queda prendido toda la tarde','Se apaga','Titila'],0,'Y quien maneja se acostumbra a verlo prendido.');
+    const q2=texto(c,'h-datos','Si el dispositivo guarda la hora de cada huemul que se acerca, ¿a quién le sirve esa información? ¿A quién no se la darías?','','Por ejemplo…');
+    return ()=>[q1(),q2()];
+  }},
+];
+const PASOS=V==='huemul'?PASOS_HUEMUL:PASOS_CANOPY;
+
+/* ================= pintar ================= */
+let juntar=null;
+function irA(i){apagar();E.paso=i;if(!E.t0[i])E.t0[i]=Date.now();if(i>E.max)E.max=i;guardar();pintar();scrollTo({top:0,behavior:'smooth'})}
+function pintarPasos(){
+  const B=$('pasos');B.innerHTML='';B.hidden=false;let g=null,gn='';
+  PASOS.forEach((p,i)=>{
+    if(p.g!==gn){gn=p.g;g=el('div','grupo');g.append(el('div','gtit',gn),el('div','gpasos'));B.append(g)}
+    const b=el('button','paso'+(i===E.paso?' actual':'')+(E.ok[i]?' ok':''),(E.mand[i]?'✓ ':'')+(i+1));b.type='button';b.title=p.t;
+    b.disabled=i>E.max;b.onclick=()=>{guardarPaso();irA(i)};g.lastChild.append(b)});
+  const gf=el('div','grupo');gf.append(el('div','gtit','Al final'),el('div','gpasos'));
+  const bf=el('button','paso'+(E.paso===PASOS.length?' actual':''),'Listo');bf.type='button';bf.disabled=E.max<2;bf.onclick=()=>{guardarPaso();irA(PASOS.length)};
+  gf.lastChild.append(bf);B.append(gf);
+}
+function pintarElegir(V_){
+  const c=el('section','panel');c.append(el('h2',null,'¿Con cuál arrancás?'));
+  const g=el('div','elegir');
+  [['canopy','bolson-canopy','El canopy','El Bolsón · para quienes fueron al viaje'],['huemul','huemul','El huemul en la ruta','Camino de los Siete Lagos']].forEach(([v,f,t,s])=>{
+    const a=el('a');a.href='?v='+v;a.innerHTML=`<img src="img/${f}.jpg" alt=""><b>${t}</b><span>${s}</span>`;g.append(a)});
+  c.append(g);V_.append(c);
+}
+function pintar(){
+  const V_=$('vista');V_.innerHTML='';
+  if(!V){$('pasos').hidden=true;pintarElegir(V_);return}
+  if(!nombreOk(E.nombre||'')){
+    $('pasos').hidden=true;juntar=null;
+    const c=el('section','panel puerta');c.append(el('h2',null,'Antes de empezar'));
+    c.append(el('p','txt','Tu nombre y apellido, para entrar al equipo.'));
+    const inp=el('input');inp.type='text';inp.placeholder='Ej.: Lucía Gómez';inp.maxLength=80;inp.value=E.nombre||'';
+    const m=el('p','res mal');const ir=el('button','btn lleno grande','Empezar →');ir.type='button';
+    const probar=()=>{if(nombreOk(inp.value)){E.nombre=inp.value.trim();guardar();irA(E.paso||0)}else m.textContent='Falta el apellido.'};
+    ir.onclick=probar;inp.onkeydown=e=>{if(e.key==='Enter')probar()};
+    const f=el('div','fila');f.style.marginTop='12px';f.append(inp,ir);c.append(f,m);V_.append(c);setTimeout(()=>inp.focus(),50);return;
+  }
+  pintarPasos();
+  if(E.paso>=PASOS.length){pintarFin(V_);return}
+  const p=PASOS[E.paso];
+  const c=el('section','panel');c.append(el('div','rot',`Paso ${E.paso+1} · ${p.g}`),el('h2',null,p.t));
+  V_.append(c);
+  juntar=p.f(c);
+  const nav=el('div','nav');
+  const izq=el('div','fila');
+  if(E.paso>0){const a=el('button','btn','← Atrás');a.type='button';a.onclick=()=>{guardarPaso();irA(E.paso-1)};izq.append(a)}
+  const ll=el('span','llego');ll.dataset.paso=E.paso;
+  const der=el('div','fila');der.append(ll);
+  const sg=el('button','btn lleno grande',E.paso===PASOS.length-1?'Mandar y terminar →':'Mandar y seguir →');sg.type='button';
+  sg.onclick=()=>{guardarPaso();irA(E.paso+1)};der.append(sg);
+  nav.append(izq,der);c.append(nav);
+  if(E.paso===2){const n=el('p','ayuda','¡Con esto el dispositivo está listo! Si te queda tiempo, hay más.');n.style.textAlign='right';c.append(n)}
+  pintarLlego();
+}
+// al pasar de paso se manda lo que respondió (aunque esté incompleto): la profe ve todo
+function guardarPaso(){
+  if(!juntar)return;const ejs=[].concat(juntar());
+  const huella=JSON.stringify(ejs.map(x=>[x.q,x.ok,x.i,x.p]));
+  if(E['h'+E.paso]===huella&&E.mand[E.paso])return;
+  E['h'+E.paso]=huella;mandar(E.paso,PASOS[E.paso].t,ejs);
+}
+function pintarFin(V_){
+  juntar=null;
+  const c=el('section','panel');c.append(el('div','rot','Al final'),el('h2',null,'Listo, '+E.nombre.split(' ')[0]));
+  const L=el('div','lista-fin');
+  PASOS.forEach((p,i)=>{const d=el('div');d.append(el('span',null,(i+1)+'. '+p.t));
+    const ida=cola().find(t=>t.id===E.mand[i]);
+    d.append(el('b',null,!E.mand[i]?'—':ida&&ida.enviada?'✓ le llegó':'mandando…'));L.append(d)});
+  c.append(L);
+  const pend=PASOS.some((_,i)=>{const ida=cola().find(t=>t.id===E.mand[i]);return E.mand[i]&&!(ida&&ida.enviada)});
+  const r=el('div','recibo');r.append(el('h3',null,pend?'Falta que salga algo':'Le llegó todo a la profe'),
+    el('p',null,pend?'No cierres todavía: se está mandando. Si no hay internet, avisale a la profe.':'Podés volver a cualquier paso: si cambiás algo y apretás «Mandar», llega de nuevo.'));
+  c.append(r);
+  const f=el('div','fila');f.style.marginTop='16px';
+  const otra=el('button','btn','¿Otra persona? Empezar de cero');otra.type='button';
+  otra.onclick=()=>{if(!confirm('¿Empezar de cero con otro nombre? Lo de '+E.nombre+' ya le llegó a la profe.'))return;E=limpio();guardar();pintar()};
+  f.append(otra);c.append(f);V_.append(c);
+  if(pend){enviarPendientes();setTimeout(()=>{if(E.paso>=PASOS.length)pintar()},4000)}
+}
+
+if(C){$('titulo').textContent=C.tit;$('bajada').textContent=C.bajada;document.title=C.tit+' · 2do';$('creditos').textContent=C.creditos}
+else{$('bajada').textContent='Dos situaciones para diseñar un dispositivo. La profe te dice con cuál arrancás.'}
+pintar();
+enviarPendientes();
+</script>
+</body>
+</html>
