@@ -566,11 +566,13 @@ function elegidos(id){return [...document.querySelectorAll('#'+id+' button[aria-
 document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');guardar()}));
 $('ino-copiar').addEventListener('click',()=>{navigator.clipboard.writeText($('ino').textContent)
   .then(()=>{$('ino-res').textContent='✓ Copiado'}).catch(()=>{$('ino-res').textContent='Seleccionalo y copialo con Ctrl+C'})});
+/* mismo orden que los borradores guardados: por color, primero «todas/alguna» */
+function casillas(){return [...document.querySelectorAll('.nivel')].flatMap(n=>[...n.querySelectorAll('select'),...n.querySelectorAll('input')])}
 function guardar(){LS.set(K_BORR,{R,PISTAS,cons:[...document.querySelectorAll('.consulta')].map(c=>[...c.querySelectorAll('input')].map(e=>e.value)),
-  niv:[...document.querySelectorAll('.nivel input, .nivel select')].map(e=>e.value),web:($('web-cod')||{}).value||'',ch:CH.map(elegidos),c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value]))});}
+  niv:casillas().map(e=>e.value),web:($('web-cod')||{}).value||'',ch:CH.map(elegidos),c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value]))});}
 (function(){const b=LS.get(K_BORR,null);if(!b)return;Object.assign(R,b.R||{});Object.assign(PISTAS,b.PISTAS||{});
   (b.cons||[]).forEach((vs,i)=>{const c=document.querySelectorAll('.consulta')[i];if(c)[...c.querySelectorAll('input')].forEach((e,j)=>{if(vs[j]!=null)e.value=vs[j]})});
-  (b.niv||[]).forEach((v,i)=>{const e=document.querySelectorAll('.nivel input, .nivel select')[i];if(e&&v!=null)e.value=v});
+  (b.niv||[]).forEach((v,i)=>{const e=casillas()[i];if(e&&v!=null&&(e.tagName!=='SELECT'||v==='todas'||v==='alguna'))e.value=v});
   CAMPOS.forEach(id=>{if(b.c&&b.c[id]!=null)$(id).value=b.c[id]});
   (b.ch||[]).forEach((xs,i)=>document.querySelectorAll('#'+CH[i]+' button').forEach(bt=>{if(xs.includes(bt.textContent))bt.setAttribute('aria-pressed','true')}));
   if(b.web)$('web-cod').value=b.web;})();
