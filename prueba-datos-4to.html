@@ -221,6 +221,8 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 .fuentes{font-size:.8em;color:var(--tenue)} .fuentes a{color:var(--violeta)}
 .ayuda{padding:12px 16px}.ayuda a{color:var(--violeta)}
 .ayuda h3{margin:14px 0 4px}.ayuda pre{background:var(--hoja);border:1px solid var(--raya);border-radius:10px;padding:10px;overflow-x:auto;font-family:var(--f-mono);font-size:.85em;margin:6px 0}
+.pines{border-collapse:collapse;font-size:.9em}.pines td,.pines th{border:1px solid var(--raya);padding:8px 12px;text-align:left}
+.bloque{display:flex;flex-direction:column;gap:clamp(48px,7vw,88px)}body.tarea .bloque{display:none}
 </style>
 </head>
 <body>
@@ -333,6 +335,45 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <div class="campo"><p class="q">La Municipalidad quiere que, en Extremo, el sistema cierre solo la barrera del sendero, sin preguntarle a nadie. Un sábado de mucho turismo el sensor de humedad falla y marca 10 %. ¿Qué pasa? ¿Lo dejarías decidir solo, y quién se hace cargo si se equivoca?</p><textarea id="g-etica" rows="3"></textarea></div>
   </section>
 
+  <div class="solo-clase bloque">
+  <h2 class="etapa">Etapa 3 · El prototipo del dispositivo</h2>
+  <section class="parte" aria-labelledby="p1">
+    <div class="num">Prototipo · 1</div>
+    <h2 id="p1">La caja de herramientas</h2>
+    <p>La Municipalidad quiere ver funcionando el dispositivo que va en la entrada del sendero. Esto es lo que hay en el laboratorio. No todo hace falta.</p>
+    <div class="caja-h"><div class="herr"><span class="tipo">Placa</span><b>Arduino</b><small>El cerebro del dispositivo: lee los sensores, decide con el programa y prende cosas.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Temperatura (TMP36)</b><small>Mide los grados.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Humedad del aire</b><small>Mide el porcentaje de humedad. En Tinkercad no está: se representa con un potenciómetro.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Viento (anemómetro)</b><small>Mide la velocidad. En Tinkercad no está: se representa con otro potenciómetro.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Lluvia (pluviómetro)</b><small>Dice si llovió. Sirve para contar los días sin lluvia.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Humo (gas)</b><small>Detecta humo: avisa cuando el fuego ya empezó.</small></div><div class="herr"><span class="tipo">Sensor</span><b>Movimiento (PIR)</b><small>Se activa cuando alguien pasa cerca.</small></div><div class="herr"><span class="tipo">Actuador</span><b>LED</b><small>Una luz de un color.</small></div><div class="herr"><span class="tipo">Actuador</span><b>Buzzer</b><small>Hace un sonido.</small></div><div class="herr"><span class="tipo">Actuador</span><b>Servo</b><small>Un motor que gira hasta una posición: señala un color o baja una barrera.</small></div><div class="herr"><span class="tipo">Programa</span><b>if y umbral</b><small>«Si el número pasa de tanto, entonces…». Las reglas de tu semáforo.</small></div><div class="herr"><span class="tipo">Programa</span><b>Variables</b><small>Guardar un número que cambia, como los días sin lluvia.</small></div><div class="herr"><span class="tipo">Datos</span><b>Tabla CSV</b><small>Una fila por cada medición.</small></div></div>
+  </section>
+  <section class="parte" aria-labelledby="p2">
+    <div class="num">Prototipo · 2</div>
+    <h2 id="p2">El diagrama</h2>
+    <p>Tocá lo que usa tu dispositivo en cada parte.</p>
+    <div class="diag">
+      <div class="dcaja"><h3>Mide</h3><div class="chips" id="c-mide"><button type="button" aria-pressed="false">Temperatura</button><button type="button" aria-pressed="false">Humedad del aire</button><button type="button" aria-pressed="false">Viento</button><button type="button" aria-pressed="false">Lluvia</button><button type="button" aria-pressed="false">Humo</button><button type="button" aria-pressed="false">Movimiento</button></div></div>
+      <div class="dcaja"><h3>Decide</h3><p class="nota">Las reglas de tu semáforo, en la etapa 2.</p></div>
+      <div class="dcaja"><h3>Hace</h3><div class="chips" id="c-hace"><button type="button" aria-pressed="false">4 LED de colores</button><button type="button" aria-pressed="false">Buzzer</button><button type="button" aria-pressed="false">Servo</button><button type="button" aria-pressed="false">Pantalla</button><button type="button" aria-pressed="false">Manda un aviso</button></div></div>
+      <div class="dcaja"><h3>Guarda</h3><div class="chips" id="c-guarda"><button type="button" aria-pressed="false">Días sin lluvia</button><button type="button" aria-pressed="false">Tabla CSV</button><button type="button" aria-pressed="false">Planilla en internet</button><button type="button" aria-pressed="false">No guarda nada</button></div></div>
+    </div>
+    <div class="campo"><p class="q">¿Qué dejaste en la caja, y por qué no te sirve para esto?</p><input class="t" id="p-afuera" placeholder="Una herramienta y la razón."></div>
+  </section>
+  <section class="parte" aria-labelledby="p3">
+    <div class="num">Prototipo · 3</div>
+    <h2 id="p3">Armarlo en Tinkercad</h2>
+    <p>Entrá a Tinkercad, creá un circuito nuevo y conectá cada parte a su pata.</p>
+    <div style="overflow-x:auto"><table class="pines"><tr><th>Parte</th><th>Pata del Arduino</th></tr>
+      <tr><td>TMP36 (temperatura): la pata del medio</td><td>A0</td></tr>
+      <tr><td>Potenciómetro 1 (humedad): la pata del medio</td><td>A1</td></tr>
+      <tr><td>Potenciómetro 2 (viento): la pata del medio</td><td>A2</td></tr>
+      <tr><td>LED verde (Bajo)</td><td>8</td></tr><tr><td>LED amarillo (Moderado)</td><td>9</td></tr>
+      <tr><td>LED naranja (Alto)</td><td>10</td></tr><tr><td>LED rojo (Extremo)</td><td>11</td></tr></table></div>
+    <p class="nota">Los tres sensores van además a 5V y a GND. Cada LED lleva su resistencia de 220 ohm a GND.</p>
+    <a class="abrir" href="https://www.tinkercad.com/circuits" target="_blank" rel="noopener">Abrir Tinkercad →</a>
+    <p>Este es el programa, con <b>tus reglas</b> adentro. En Tinkercad: «Código» → «Texto», borrá lo que haya, pegá y tocá «Iniciar simulación».</p>
+    <div class="botones"><button type="button" id="ino-copiar">Copiar el programa</button><span class="res" id="ino-res"></span></div>
+    <div class="codigo"><pre id="ino"></pre></div>
+    <div class="campo"><p class="q">Mové los potenciómetros y la temperatura. ¿Con qué valores se prendió el rojo? ¿Hubo alguna sorpresa?</p><input class="t" id="p-prueba" placeholder="Los números que probaste y lo que viste."></div>
+  </section>
+  </div>
+
   <section class="entrega" aria-labelledby="t6">
     <div class="num" style="font-family:var(--f-mono);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;color:var(--inf)">Para entregar y defender</div>
     <h2 id="t6">Lo que le contás a la Municipalidad</h2>
@@ -344,7 +385,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     <div class="fila"><button type="button" class="mandar" id="mandar">Mandar</button><span class="res" id="mandarr"></span></div>
   </section>
 
-  <div class="solo-clase">
+  <div class="solo-clase bloque">
   <h2 class="etapa">Cierre · La página web</h2>
   <section class="parte" aria-labelledby="t7">
     <div class="num">Web</div>
@@ -407,6 +448,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
       <div class="sab"><b>Datos y consultas</b><div><ul><li>Filtrar, contar y ordenar sobre una tabla real; combinar dos filtros.</li><li>Leer y explicar la línea de Python de cada consulta, con el <code>&amp;</code>.</li><li>Predecir antes de calcular y comparar.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Datos 1 y 2</p></div></div>
       <div class="sab"><b>Programación</b><div><ul><li>Condiciones combinadas: «todas» (<code>&amp;&amp;</code>) o «alguna» (<code>||</code>).</li><li>Una cadena de decisiones: <code>if</code>, <code>else if</code>, <code>else</code>.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Semáforo 2</p></div></div>
       <div class="sab"><b>Agentes y autómatas</b><div><ul><li>Ambiente, sensores y actuadores de un sistema que decide.</li><li>Un sistema con memoria: lo que hoy decide depende de cómo venía ayer.</li><li>Un autómata con cuatro estados y por qué conviene que no cambie a cada rato.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Semáforo 1 y 2</p></div></div>
+      <div class="sab"><b>Arquitectura y electrónica</b><div><ul><li>Sensores, placa y actuadores: qué mide el dispositivo, qué hace y qué guarda.</li><li>El mismo programa de reglas en un prototipo con Arduino.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Prototipo 1 a 3</p></div></div>
       <div class="sab"><b>Pensamiento crítico</b><div><ul><li>De dónde sale cada número: un modelo, una medición, un índice calculado.</li><li>Una regla con los datos de un solo día no ve lo que se acumula.</li><li>Qué dejamos decidir solo a un sistema y quién se hace cargo si falla.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Datos 2 · Semáforo 2 y 3</p></div></div>
       <div class="sab"><b>Páginas web</b><div><ul><li>HTML para la estructura; CSS para el estilo: variables de color y letra, tarjetas, <code>:hover</code>.</li><li>JavaScript: variables, una función que recibe cuatro datos y devuelve el nivel con <code>if</code> y <code>else if</code>, y cambiar el texto y el color de un elemento.</li><li>Mostrar los datos de una investigación en una tabla.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Cierre</p></div></div>
       <div class="sab"><b>Datos abiertos</b><div><ul><li>Datos de Open-Meteo con licencia CC BY: quién los produce y por qué podemos usarlos.</li></ul><p class="donde" style="margin-top:6px;font-size:.85em">Datos 1</p></div></div>
@@ -464,6 +506,34 @@ function conds(r){const c=[];
 function cumple(r,x){const c=conds(r);if(!c.length)return false;return r.modo==='alguna'?c.some(y=>y[1](x)):c.every(y=>y[1](x));}
 function nivelDe(reglas,x){for(let j=0;j<NIV.length;j++)if(cumple(reglas[j],x))return NIV[j][1];return 'Bajo';}
 const TOP=D.slice().sort((a,b)=>b[9]-a[9]).slice(0,10);
+function sketch(reglas){
+  return `int diasSinLluvia = 10;   // cambialo para probar
+
+void setup() {
+  for (int pata = 8; pata <= 11; pata++) pinMode(pata, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  float temperatura = (analogRead(A0) * 5.0 / 1023 - 0.5) * 100;
+  int humedad = map(analogRead(A1), 0, 1023, 0, 100);
+  int viento = map(analogRead(A2), 0, 1023, 0, 60);
+  String nivel;
+
+${reglas.split('\n').map(l=>'  '+l).join('\n')}
+
+  digitalWrite(8, nivel == "Bajo");
+  digitalWrite(9, nivel == "Moderado");
+  digitalWrite(10, nivel == "Alto");
+  digitalWrite(11, nivel == "Extremo");
+
+  Serial.print(temperatura); Serial.print(" C  ");
+  Serial.print(humedad); Serial.print(" %  ");
+  Serial.print(viento); Serial.print(" km/h  ");
+  Serial.println(nivel);
+  delay(500);
+}`;
+}
 function semaforo(){
   const reglas=NIV.map(([k])=>leer(k)), cnt={Extremo:0,Alto:0,Moderado:0,Bajo:0};
   D.forEach(x=>cnt[nivelDe(reglas,x)]++);
@@ -472,6 +542,7 @@ function semaforo(){
   NIV.forEach(([k,n],j)=>{const c=conds(reglas[j]);if(!c.length)return;code+=(primero?'if':'} else if')+' ('+c.map(y=>y[0]).join(reglas[j].modo==='alguna'?' || ':' && ')+') {\n  nivel = "'+n+'";\n';primero=false;});
   code+=primero?'nivel = "Bajo";':'} else {\n  nivel = "Bajo";\n}';
   $('cod').textContent=code;
+  $('ino').textContent=sketch(code);
   const filas=TOP.map(x=>[x,nivelDe(reglas,x)]);
   $('tcomp').innerHTML='<tr><th>fecha</th><th>temperatura</th><th>humedad</th><th>viento</th><th>días sin lluvia</th><th>fwi</th><th>tu semáforo</th></tr>'+filas.map(([x,n])=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[5]}</td><td>${x[9]}</td><td class="col" style="background:${COL[n]}">${n}</td></tr>`).join('');
   const avis=filas.filter(([x,n])=>n==='Extremo'||n==='Alto').length;
@@ -479,13 +550,19 @@ function semaforo(){
   window.CUENTAS=cnt; window.CODIGO=code; window.AVISOS=avis;
 }
 document.querySelectorAll('.nivel input, .nivel select').forEach(e=>{e.addEventListener('input',()=>{semaforo();guardar()});e.addEventListener('change',()=>{semaforo();guardar()})});
-const CAMPOS=['a-amb','a-act','e-comp','e-hist','e-arg','g-etica','m1','m2','m3'];
+const CAMPOS=['p-afuera','p-prueba','a-amb','a-act','e-comp','e-hist','e-arg','g-etica','m1','m2','m3'];
+const CH=['c-mide','c-hace','c-guarda'];
+function elegidos(id){return [...document.querySelectorAll('#'+id+' button[aria-pressed="true"]')].map(b=>b.textContent)}
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');guardar()}));
+$('ino-copiar').addEventListener('click',()=>{navigator.clipboard.writeText($('ino').textContent)
+  .then(()=>{$('ino-res').textContent='✓ Copiado'}).catch(()=>{$('ino-res').textContent='Seleccionalo y copialo con Ctrl+C'})});
 function guardar(){LS.set(K_BORR,{R,PISTAS,cons:[...document.querySelectorAll('.consulta')].map(c=>[...c.querySelectorAll('input')].map(e=>e.value)),
-  niv:[...document.querySelectorAll('.nivel input, .nivel select')].map(e=>e.value),web:($('web-cod')||{}).value||'',c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value]))});}
+  niv:[...document.querySelectorAll('.nivel input, .nivel select')].map(e=>e.value),web:($('web-cod')||{}).value||'',ch:CH.map(elegidos),c:Object.fromEntries(CAMPOS.map(id=>[id,$(id).value]))});}
 (function(){const b=LS.get(K_BORR,null);if(!b)return;Object.assign(R,b.R||{});Object.assign(PISTAS,b.PISTAS||{});
   (b.cons||[]).forEach((vs,i)=>{const c=document.querySelectorAll('.consulta')[i];if(c)[...c.querySelectorAll('input')].forEach((e,j)=>{if(vs[j]!=null)e.value=vs[j]})});
   (b.niv||[]).forEach((v,i)=>{const e=document.querySelectorAll('.nivel input, .nivel select')[i];if(e&&v!=null)e.value=v});
   CAMPOS.forEach(id=>{if(b.c&&b.c[id]!=null)$(id).value=b.c[id]});
+  (b.ch||[]).forEach((xs,i)=>document.querySelectorAll('#'+CH[i]+' button').forEach(bt=>{if(xs.includes(bt.textContent))bt.setAttribute('aria-pressed','true')}));
   if(b.web)$('web-cod').value=b.web;})();
 document.querySelectorAll('main input, main textarea').forEach(e=>e.addEventListener('input',guardar));
 semaforo();
@@ -665,6 +742,8 @@ function respuestas(){
   ab('Semáforo · por qué esos números',$('e-arg').value.trim()); ab('Semáforo · cambia de color sin que cambie nada',$('e-hist').value.trim());
   ab('Ética · ¿cierra solo la barrera?',$('g-etica').value.trim());
   if($('web-cod').value.trim())ab('Página web · código',$('web-cod').value.slice(0,45000));
+  ab('Prototipo · mide',elegidos('c-mide').join(', ')); ab('Prototipo · hace',elegidos('c-hace').join(', ')); ab('Prototipo · guarda',elegidos('c-guarda').join(', '));
+  ab('Prototipo · qué dejó en la caja',$('p-afuera').value.trim()); ab('Prototipo · lo que probó en Tinkercad',$('p-prueba').value.trim());
   ab('Encontramos que',$('m1').value.trim()); ab('Lo sabemos porque',$('m2').value.trim()); ab('Todavía no sabemos',$('m3').value.trim());
   return ejs;
 }
