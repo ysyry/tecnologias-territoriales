@@ -349,7 +349,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
   <section class="parte" aria-labelledby="t7">
     <div class="num">Web</div>
     <h2 id="t7">La página de la Municipalidad</h2>
-    <p>Para cerrar, tu equipo le entrega a la Municipalidad lo que pidió: un <b>index.html</b> con HTML, CSS y JavaScript que cuenta lo que encontraron y dice el riesgo del día con <b>tus reglas</b>. Si llegaste hasta acá, empezala hoy; si no, la terminamos la próxima clase. Lo que escribas queda guardado en esta compu. Mientras trabajás, a la profe le llega sola una copia de tu página.</p>
+    <p>Para cerrar, tu equipo le entrega a la Municipalidad lo que pidió: un <b>index.html</b> con HTML, CSS y JavaScript que cuenta lo que encontraron y dice el riesgo del día con <b>tus reglas</b>. Si llegaste hasta acá, empezala hoy; si no, la terminamos la próxima clase. Lo que escribas queda guardado en esta compu, y a la profe le va llegando el avance mientras trabajás. Mientras trabajás, a la profe le llega sola una copia de tu página.</p>
     <div class="botones"><button type="button" id="web-empezar">Empezar con mi semáforo</button></div>
     <details class="ayuda"><summary>Ayuda memoria: colores, letras y clases</summary>
       <h3>Colores y letra de toda la página</h3>
@@ -653,9 +653,7 @@ function copiaWeb(){
 }
 setInterval(copiaWeb,180000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')copiaWeb()});
-function mandar(donde){
-  const MR=$(donde);
-  if(!SES){MR.className='res mal';MR.textContent='Escribí tu nombre arriba de todo.';const i=$('qnom');if(i){i.focus();i.scrollIntoView({block:'center'})}return;}
+function respuestas(){
   const ejs=[], ab=(c,txt)=>ejs.push({c,t:'texto',q:txt||'(vacío)',i:1,ok:!!txt,ok1:!!txt,p:0,s:!txt,sg:0});
   const auto=(c,k,sinAyuda)=>{const x=R[k]; ejs.push({c,t:'auto',q:x?x.txt:'(no respondió)',i:1,ok:!!(x&&x.ok),ok1:!!(x&&x.ok)&&sinAyuda,p:sinAyuda?0:1,s:!x,sg:0});};
   document.querySelectorAll('.consulta').forEach((c,i)=>{const [pred,n,py,ex]=[...c.querySelectorAll('input')].map(e=>e.value.trim());
@@ -668,13 +666,35 @@ function mandar(donde){
   ab('Ética · ¿cierra solo la barrera?',$('g-etica').value.trim());
   if($('web-cod').value.trim())ab('Página web · código',$('web-cod').value.slice(0,45000));
   ab('Encontramos que',$('m1').value.trim()); ab('Lo sabemos porque',$('m2').value.trim()); ab('Todavía no sabemos',$('m3').value.trim());
+  return ejs;
+}
+function armar(ejs,sala,salaNom){
   const autos=ejs.filter(x=>x.t==='auto'), seg=Math.max(1,Math.round((Date.now()-T0)/1000));
-  const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'4to',fecha:SES.fecha,ts:new Date().toISOString(),
-    sala:TAREA?'semaforo-fuego-tarea':'semaforo-fuego',salaNom:TAREA?'Tarea · Semáforo de riesgo de incendio':'Semáforo de riesgo de incendio',modo:'practica',
+  return {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'4to',fecha:SES.fecha,ts:new Date().toISOString(),
+    sala,salaNom,modo:'practica',
     total:autos.length,resueltos:autos.filter(x=>x.ok).length,sinAyuda:autos.filter(x=>x.ok1).length,pistas:Object.keys(PISTAS).length,salteadas:ejs.filter(x=>x.s).length,seg,ejs};
+}
+const enviar=t=>fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',keepalive:JSON.stringify(t).length<30000,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)});
+/* avance automático: cada 5 minutos y al salir de la pestaña, sólo lo completado y sólo si cambió */
+let ULT_AVANCE='';
+const completado=()=>respuestas().filter(x=>!x.s&&x.c!=='Semáforo · sus reglas (código)'&&x.c!=='Semáforo · días por color'&&x.c!=='Semáforo · avisó en los días peligrosos');
+function avance(){
+  if(!SES)return; const hechas=completado(), reglas=window.CODIGO||'';
+  const hayReglas=[...document.querySelectorAll('.nivel input')].some(e=>e.value!=='');
+  if(!hechas.length&&!hayReglas)return;
+  if(hayReglas)hechas.push({c:'Semáforo · sus reglas (código)',t:'texto',q:reglas,i:1,ok:true,ok1:true,p:0,s:false,sg:0});
+  const firma=SES.nombre+JSON.stringify(hechas); if(firma===ULT_AVANCE)return; ULT_AVANCE=firma;
+  enviar(armar(hechas,'semaforo-fuego-avance','Semáforo · avance')).catch(()=>{ULT_AVANCE=''});
+}
+setInterval(avance,300000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')avance()});
+function mandar(donde){
+  const MR=$(donde);
+  if(!SES){MR.className='res mal';MR.textContent='Escribí tu nombre arriba de todo.';const i=$('qnom');if(i){i.focus();i.scrollIntoView({block:'center'})}return;}
+  const t=armar(respuestas(),TAREA?'semaforo-fuego-tarea':'semaforo-fuego',TAREA?'Tarea · Semáforo de riesgo de incendio':'Semáforo de riesgo de incendio');
   const d=LS.get(K_DAT,[]);(Array.isArray(d)?d:[]).push(t);LS.set(K_DAT,d);
   MR.className='res';MR.textContent='Mandando…';
-  fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)})
+  enviar(t)
     .then(()=>{MR.className='res ok';MR.textContent='✓ Le llegó a la profe. Si cambiás algo, lo podés volver a mandar.'})
     .catch(()=>{MR.className='res mal';MR.textContent='No se pudo mandar. ¿Hay internet? Probá de nuevo.'});
 }
