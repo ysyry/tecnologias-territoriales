@@ -385,7 +385,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
     </details>
     <div class="web-edit">
       <div><textarea id="web-cod" spellcheck="false" aria-label="El código de tu página" placeholder="Tocá «Empezar con mi semáforo» y acá aparece el esqueleto de tu página."></textarea>
-        <div class="botones"><button type="button" id="web-tabla">Sumar la tabla de los días peligrosos</button><button type="button" id="web-bajar">Bajar index.html</button></div></div>
+        <div class="botones"><button type="button" id="web-tabla">Sumar la tabla de los días peligrosos</button><button type="button" id="web-bajar">Bajar index.html</button><button type="button" id="web-mandar">Mandarle mi página a la profe</button><span class="res" id="web-mandarr"></span></div></div>
       <iframe id="web-prev" sandbox="allow-scripts allow-same-origin" title="Vista previa de tu página"></iframe>
     </div>
     <ul class="misiones" id="web-mis">
@@ -602,7 +602,7 @@ function regWeb(clave,concepto,detalle){
   const seg=Math.max(1,Math.round((Date.now()-T0)/1000));
   const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'4to',fecha:SES.fecha,ts:new Date().toISOString(),
     sala:'semaforo-fuego-web',salaNom:'Semáforo de incendio · la página web',modo:'practica',total:1,resueltos:1,sinAyuda:1,pistas:0,salteadas:0,seg,
-    ejs:[{c:concepto,t:'web',q:(detalle||'').slice(0,3000),i:1,ok:true,ok1:true,p:0,s:false,sg:seg}]};
+    ejs:[{c:concepto,t:'web',q:(detalle||'').slice(0,45000),i:1,ok:true,ok1:true,p:0,s:false,sg:seg}]};
   const d=LS.get(K_DAT,[]);(Array.isArray(d)?d:[]).push(t);LS.set(K_DAT,d);
   fetch(URL_BUZON,{method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(t)}).catch(()=>{});
 }
@@ -642,8 +642,8 @@ $('web-bajar').addEventListener('click',()=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([v],{type:'text/html'})); a.download='index.html'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   regWeb('bajo','Web · bajó su index.html',v);});
 if($('web-cod').value) vistaWeb(); else $('web-prev').srcdoc='<p style="font-family:sans-serif;color:#777;padding:20px">Acá vas a ver tu página.</p>';
-function mandar(){
-  const MR=$('mandarr');
+function mandar(donde){
+  const MR=$(donde);
   if(!SES){MR.className='res mal';MR.textContent='Escribí tu nombre arriba de todo.';const i=$('qnom');if(i){i.focus();i.scrollIntoView({block:'center'})}return;}
   const ejs=[], ab=(c,txt)=>ejs.push({c,t:'texto',q:txt||'(vacío)',i:1,ok:!!txt,ok1:!!txt,p:0,s:!txt,sg:0});
   const auto=(c,k,sinAyuda)=>{const x=R[k]; ejs.push({c,t:'auto',q:x?x.txt:'(no respondió)',i:1,ok:!!(x&&x.ok),ok1:!!(x&&x.ok)&&sinAyuda,p:sinAyuda?0:1,s:!x,sg:0});};
@@ -655,7 +655,7 @@ function mandar(){
   ab('Semáforo · avisó en los días peligrosos',`${window.AVISOS} de 10 (Alto o Extremo)`); ab('Semáforo · qué le falta o cuánto avisa de más',$('e-comp').value.trim());
   ab('Semáforo · por qué esos números',$('e-arg').value.trim()); ab('Semáforo · cambia de color sin que cambie nada',$('e-hist').value.trim());
   ab('Ética · ¿cierra solo la barrera?',$('g-etica').value.trim());
-  if($('web-cod').value.trim())ab('Página web · código',$('web-cod').value.slice(0,3000));
+  if($('web-cod').value.trim())ab('Página web · código',$('web-cod').value.slice(0,45000));
   ab('Encontramos que',$('m1').value.trim()); ab('Lo sabemos porque',$('m2').value.trim()); ab('Todavía no sabemos',$('m3').value.trim());
   const autos=ejs.filter(x=>x.t==='auto'), seg=Math.max(1,Math.round((Date.now()-T0)/1000));
   const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),alumno:SES.nombre,anio:'4to',fecha:SES.fecha,ts:new Date().toISOString(),
@@ -667,7 +667,8 @@ function mandar(){
     .then(()=>{MR.className='res ok';MR.textContent='✓ Le llegó a la profe. Si cambiás algo, lo podés volver a mandar.'})
     .catch(()=>{MR.className='res mal';MR.textContent='No se pudo mandar. ¿Hay internet? Probá de nuevo.'});
 }
-$('mandar').addEventListener('click',mandar);
+$('mandar').addEventListener('click',()=>mandar('mandarr'));
+$('web-mandar').addEventListener('click',()=>mandar('web-mandarr'));
 </script>
 </body>
 </html>
