@@ -223,9 +223,9 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
   <section class="parte" aria-labelledby="t2">
     <div class="num">Datos · 2</div>
     <h2 id="t2">Cuatro consultas</h2>
-    <p>En cada una, primero predecí. Después armala, anotá el resultado y la línea de Python, y explicá qué hizo. La pista está, pero probá antes sin ella.</p>
+    <p>Cada fila es una hora, así que <b>contar filas es contar horas acumuladas</b> en los dos meses. En cada consulta, primero predecí. Después armala, anotá el resultado y la línea de Python, y explicá qué hizo. La pista está, pero probá antes sin ella.</p>
     <div class="consulta" data-i="0">
-      <p class="q">1. ¿Cuántas horas la temperatura pasó los 25 °C?</p>
+      <p class="q">1. ¿Cuántas horas acumuladas estuvo la temperatura por encima de 25 °C entre enero y febrero?</p>
       <div class="campo"><p class="nota">Antes de armarla: ¿cuánto te imaginás que da?</p><input class="t pred" placeholder="Tu predicción"></div>
       <button type="button" class="pista-b solo-clase">Pista</button><p class="paso-c pista" hidden>Un filtro: <code>temperatura</code> <code>&gt;</code> 25. Después, contar filas.</p>
       <div class="como solo-tarea"><b>Cómo se hace en Explorando:</b> abrí los datos, confirmá los tipos (fecha y hora como texto), escribí la pregunta grande y tu nombre, y tocá «Empezar a construir consultas». Después: Un filtro: <code>temperatura</code> <code>&gt;</code> 25. Después, contar filas. Abrí «Ver el código Python» y copiá la línea que empieza con <code>d = df[</code>.</div>
@@ -234,7 +234,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
       <input class="t expl" placeholder="Explicá con tus palabras qué filas quedaron y qué hizo con ellas" aria-label="Explicación">
     </div>
     <div class="consulta" data-i="1">
-      <p class="q">2. ¿Cuántas horas la humedad estuvo por debajo de 30 %?</p>
+      <p class="q">2. ¿Cuántas horas acumuladas estuvo la humedad por debajo de 30 %?</p>
       <div class="campo"><p class="nota">Antes de armarla: ¿cuánto te imaginás que da?</p><input class="t pred" placeholder="Tu predicción"></div>
       <button type="button" class="pista-b solo-clase">Pista</button><p class="paso-c pista" hidden>Un filtro: <code>humedad</code> <code>&lt;</code> 30. Después, contar filas.</p>
       <div class="como solo-tarea"><b>Cómo se hace en Explorando:</b> abrí los datos, confirmá los tipos (fecha y hora como texto), escribí la pregunta grande y tu nombre, y tocá «Empezar a construir consultas». Después: Un filtro: <code>humedad</code> <code>&lt;</code> 30. Después, contar filas. Abrí «Ver el código Python» y copiá la línea que empieza con <code>d = df[</code>.</div>
@@ -243,7 +243,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
       <input class="t expl" placeholder="Explicá con tus palabras qué filas quedaron y qué hizo con ellas" aria-label="Explicación">
     </div>
     <div class="consulta" data-i="2">
-      <p class="q">3. ¿Cuántas horas pasaron las dos cosas a la vez: más de 25 °C y menos de 30 % de humedad?</p>
+      <p class="q">3. ¿Cuántas horas acumuladas se dieron las dos cosas a la vez: más de 25 °C y menos de 30 % de humedad?</p>
       <div class="campo"><p class="nota">Antes de armarla: ¿cuánto te imaginás que da?</p><input class="t pred" placeholder="Tu predicción"></div>
       <button type="button" class="pista-b solo-clase">Pista</button><p class="paso-c pista" hidden>Dos filtros: los dos de arriba juntos. Explorando los une con «y». En Python vas a ver un <code>&amp;</code>.</p>
       <div class="como solo-tarea"><b>Cómo se hace en Explorando:</b> abrí los datos, confirmá los tipos (fecha y hora como texto), escribí la pregunta grande y tu nombre, y tocá «Empezar a construir consultas». Después: Dos filtros: los dos de arriba juntos. Explorando los une con «y». En Python vas a ver un <code>&amp;</code>. Abrí «Ver el código Python» y copiá la línea que empieza con <code>d = df[</code>.</div>
@@ -252,7 +252,7 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
       <input class="t expl" placeholder="Explicá con tus palabras qué filas quedaron y qué hizo con ellas" aria-label="Explicación">
     </div>
     <div class="consulta" data-i="3">
-      <p class="q">4. La regla del manual de brigadistas, el 30-30-30: más de 30 °C, menos de 30 % de humedad y viento de más de 30 km/h. ¿Cuántas horas la cumplió la Villa?</p>
+      <p class="q">4. La regla del manual de brigadistas, el 30-30-30: más de 30 °C, menos de 30 % de humedad y viento de más de 30 km/h. ¿Cuántas horas acumuladas se cumplió en la Villa?</p>
       <div class="campo"><p class="nota">Antes de armarla: ¿cuánto te imaginás que da?</p><input class="t pred" placeholder="Tu predicción"></div>
       <button type="button" class="pista-b solo-clase">Pista</button><p class="paso-c pista" hidden>Tres filtros: <code>temperatura</code> &gt; 30, <code>humedad</code> &lt; 30 y <code>viento</code> &gt; 30.</p>
       <div class="como solo-tarea"><b>Cómo se hace en Explorando:</b> abrí los datos, confirmá los tipos (fecha y hora como texto), escribí la pregunta grande y tu nombre, y tocá «Empezar a construir consultas». Después: Tres filtros: <code>temperatura</code> &gt; 30, <code>humedad</code> &lt; 30 y <code>viento</code> &gt; 30. Abrí «Ver el código Python» y copiá la línea que empieza con <code>d = df[</code>.</div>
