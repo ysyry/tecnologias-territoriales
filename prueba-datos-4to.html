@@ -223,6 +223,11 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
 .ayuda h3{margin:14px 0 4px}.ayuda pre{background:var(--hoja);border:1px solid var(--raya);border-radius:10px;padding:10px;overflow-x:auto;font-family:var(--f-mono);font-size:.85em;margin:6px 0}
 .pines{border-collapse:collapse;font-size:.9em}.pines td,.pines th{border:1px solid var(--raya);padding:8px 12px;text-align:left}
 .bloque{display:flex;flex-direction:column;gap:clamp(48px,7vw,88px)}body.tarea .bloque{display:none}
+.nivel .conds{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.nivel .cond{display:grid;grid-template-columns:minmax(0,16em) 6em 3em;gap:10px;align-items:center}
+.nivel .cond input{width:100%}.nivel .modo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9em}
+.nivel .cuando{font-weight:700}.nivel .frase{font-size:.9em;border-top:1px dashed var(--raya);padding-top:8px;align-self:stretch}
+@media (max-width:520px){.nivel .cond{grid-template-columns:minmax(0,1fr) 5em 2.6em}}
 </style>
 </head>
 <body>
@@ -314,19 +319,20 @@ input.t{width:100%;font:500 .95em var(--f-cuerpo);color:var(--tinta);background:
   <section class="parte" aria-labelledby="t4">
     <div class="num">Semáforo · 2</div>
     <h2 id="t4">Los cuatro estados</h2>
-    <p>Escribí la regla de cada color. Dejá en blanco lo que no uses. El semáforo mira primero Extremo, después Alto y después Moderado; si no se cumple ninguna, queda en Bajo. El SMN usa cinco niveles; nosotros, cuatro.</p>
-    <div class="niveles"><div class="nivel" style="--c:#C8352E"><b>Extremo</b><div class="conds">se cumplen <select data-n="extremo" data-v="modo"><option value="todas">todas</option><option value="alguna">alguna</option></select> de estas:
-      temperatura &gt; <input data-n="extremo" data-v="t" type="number"> °C · humedad &lt; <input data-n="extremo" data-v="h" type="number"> % · viento &gt; <input data-n="extremo" data-v="w" type="number"> km/h · días sin lluvia ≥ <input data-n="extremo" data-v="s" type="number"></div></div><div class="nivel" style="--c:#E07B1F"><b>Alto</b><div class="conds">se cumplen <select data-n="alto" data-v="modo"><option value="todas">todas</option><option value="alguna">alguna</option></select> de estas:
-      temperatura &gt; <input data-n="alto" data-v="t" type="number"> °C · humedad &lt; <input data-n="alto" data-v="h" type="number"> % · viento &gt; <input data-n="alto" data-v="w" type="number"> km/h · días sin lluvia ≥ <input data-n="alto" data-v="s" type="number"></div></div><div class="nivel" style="--c:#D9B21C"><b>Moderado</b><div class="conds">se cumplen <select data-n="moderado" data-v="modo"><option value="todas">todas</option><option value="alguna">alguna</option></select> de estas:
-      temperatura &gt; <input data-n="moderado" data-v="t" type="number"> °C · humedad &lt; <input data-n="moderado" data-v="h" type="number"> % · viento &gt; <input data-n="moderado" data-v="w" type="number"> km/h · días sin lluvia ≥ <input data-n="moderado" data-v="s" type="number"></div></div><div class="nivel" style="--c:#2E8B57"><b>Bajo</b><div class="conds">en cualquier otro caso</div></div></div>
+    <p>El semáforo tiene que saber <b>cuándo prender cada color</b>. Eso lo decidís vos, con números. No hace falta llenar todo: usá lo que te parezca importante.</p>
+    <p class="apuesta">Ejemplo: si en <b>Alto</b> escribís 7 en «días sin llover», el semáforo prende la luz naranja cada vez que pasan 7 días o más sin lluvia.</p>
+    <p class="nota">Mira de arriba hacia abajo: primero Extremo, después Alto, después Moderado. Se queda con el primero que se cumple.</p>
+    <div class="niveles"><div class="nivel" style="--c:#C8352E"><b>Extremo</b><div class="conds"><p class="cuando">¿Cuándo se prende la luz roja? Poné un número en lo que quieras mirar:</p><label class="cond"><span>La temperatura es mayor que</span><input data-n="extremo" data-v="t" type="number" placeholder="—"><span>°C</span></label><label class="cond"><span>La humedad es menor que</span><input data-n="extremo" data-v="h" type="number" placeholder="—"><span>%</span></label><label class="cond"><span>El viento es mayor que</span><input data-n="extremo" data-v="w" type="number" placeholder="—"><span>km/h</span></label><label class="cond"><span>Los días sin llover son al menos</span><input data-n="extremo" data-v="s" type="number" placeholder="—"><span>días</span></label><label class="modo">Si usás más de una: <select data-n="extremo" data-v="modo"><option value="todas">tienen que pasar todas a la vez</option><option value="alguna">con que pase una alcanza</option></select></label><p class="frase" data-frase="extremo"></p></div></div><div class="nivel" style="--c:#E07B1F"><b>Alto</b><div class="conds"><p class="cuando">¿Cuándo se prende la luz naranja? Poné un número en lo que quieras mirar:</p><label class="cond"><span>La temperatura es mayor que</span><input data-n="alto" data-v="t" type="number" placeholder="—"><span>°C</span></label><label class="cond"><span>La humedad es menor que</span><input data-n="alto" data-v="h" type="number" placeholder="—"><span>%</span></label><label class="cond"><span>El viento es mayor que</span><input data-n="alto" data-v="w" type="number" placeholder="—"><span>km/h</span></label><label class="cond"><span>Los días sin llover son al menos</span><input data-n="alto" data-v="s" type="number" placeholder="—"><span>días</span></label><label class="modo">Si usás más de una: <select data-n="alto" data-v="modo"><option value="todas">tienen que pasar todas a la vez</option><option value="alguna">con que pase una alcanza</option></select></label><p class="frase" data-frase="alto"></p></div></div><div class="nivel" style="--c:#D9B21C"><b>Moderado</b><div class="conds"><p class="cuando">¿Cuándo se prende la luz amarilla? Poné un número en lo que quieras mirar:</p><label class="cond"><span>La temperatura es mayor que</span><input data-n="moderado" data-v="t" type="number" placeholder="—"><span>°C</span></label><label class="cond"><span>La humedad es menor que</span><input data-n="moderado" data-v="h" type="number" placeholder="—"><span>%</span></label><label class="cond"><span>El viento es mayor que</span><input data-n="moderado" data-v="w" type="number" placeholder="—"><span>km/h</span></label><label class="cond"><span>Los días sin llover son al menos</span><input data-n="moderado" data-v="s" type="number" placeholder="—"><span>días</span></label><label class="modo">Si usás más de una: <select data-n="moderado" data-v="modo"><option value="todas">tienen que pasar todas a la vez</option><option value="alguna">con que pase una alcanza</option></select></label><p class="frase" data-frase="moderado"></p></div></div><div class="nivel" style="--c:#2E8B57"><b>Bajo</b><div class="conds">Luz verde: cuando no pasa nada de lo de arriba. No hay que completar nada.</div></div></div>
+    <p><b>Con tus reglas, así quedan los 59 días del verano:</b></p>
     <div class="cuentas" id="cuentas"></div>
+    <p class="nota">Las mismas reglas, escritas como programa:</p>
     <div class="codigo"><pre id="cod"></pre></div>
     <h3>¿Avisó en los días peligrosos?</h3>
     <p>Estos son los 10 días con índice más alto, y el color que les puso tu semáforo.</p>
     <div style="overflow-x:auto"><table class="tcomp" id="tcomp"></table></div>
     <p class="res" id="avisos"></p>
     <div class="campo"><p class="q">Si tu semáforo no avisó en alguno de esos días, ¿qué condición le falta? Si avisó en todos, ¿cuántos días de más pone en Alto o Extremo, y eso es un problema?</p><textarea id="e-comp" rows="3"></textarea></div>
-    <div class="campo"><p class="q">Un día la temperatura al mediodía queda justo en el borde de tu regla: un día Alto, el siguiente Moderado, el otro Alto, sin que haya cambiado nada de verdad. ¿Qué piensa un turista que mira el cartel? ¿Cómo lo arreglarías?</p><textarea id="e-hist" rows="3"></textarea></div>
+    <div class="campo"><p class="q">Un día la temperatura al mediodía queda justo en el borde de tu regla: un día Alto, el siguiente Moderado, el otro Alto, casi sin que cambie el tiempo. ¿Qué piensa un turista que mira el cartel? ¿Cómo lo arreglarías?</p><textarea id="e-hist" rows="3"></textarea></div>
     <div class="campo"><p class="q">¿Por qué elegiste esos números? Usá algo que encontraste en las consultas.</p><textarea id="e-arg" rows="3"></textarea></div>
   </section>
   <section class="parte" aria-labelledby="t5">
@@ -534,7 +540,11 @@ ${reglas.split('\n').map(l=>'  '+l).join('\n')}
   delay(500);
 }`;
 }
+const FRASE={t:v=>'la temperatura es mayor que '+v+' °C',h:v=>'la humedad es menor que '+v+' %',w:v=>'el viento es mayor que '+v+' km/h',s:v=>'van '+v+' días o más sin llover'};
+function frases(){document.querySelectorAll('[data-frase]').forEach(p=>{const x=leer(p.dataset.frase), c=['t','h','w','s'].filter(k=>x[k]!=='').map(k=>FRASE[k](x[k]));
+  p.textContent=c.length?'Tu regla: se prende si '+c.join(x.modo==='alguna'?', o ':', y además ')+'.':'Todavía sin regla: este color no se va a prender nunca.';});}
 function semaforo(){
+  frases();
   const reglas=NIV.map(([k])=>leer(k)), cnt={Extremo:0,Alto:0,Moderado:0,Bajo:0};
   D.forEach(x=>cnt[nivelDe(reglas,x)]++);
   $('cuentas').innerHTML=['Extremo','Alto','Moderado','Bajo'].map(n=>`<div class="cuenta-f" style="--c:${COL[n]}"><span>${n}</span><span class="b" style="width:${Math.max(.3,cnt[n]/D.length*100)}%"></span><span>${cnt[n]} días</span></div>`).join('');
