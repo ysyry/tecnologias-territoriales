@@ -191,6 +191,15 @@ textarea{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);
 .elegir img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .elegir b{display:block;font-family:var(--f-titulo);font-size:1.4em;padding:12px 16px 2px}
 .elegir span{display:block;padding:0 16px 14px;color:var(--tenue)}
+table.traza{border-collapse:collapse;font-size:1.05em;min-width:520px}
+.traza th,.traza td{border-bottom:1px solid var(--raya);padding:8px 10px;text-align:left;color:var(--tinta)}
+.traza th{font-family:var(--f-mono);font-size:.75em;letter-spacing:.1em;text-transform:uppercase;color:var(--inf)}
+.traza select,.traza input{border:2px solid var(--raya);background:var(--hoja);color:var(--tinta);border-radius:8px;padding:5px 8px;font-weight:700}
+.traza td.malt select,.traza td.malt input{border-color:var(--rojo);background:rgba(200,53,46,.10)}
+.traza-w{overflow-x:auto;margin:8px 0}
+.prog-fijo{background:#1b1830;color:#eee;font-family:var(--f-mono);border-radius:12px;padding:12px 16px;margin:8px 0;line-height:1.7;max-width:40em}
+.prog-fijo .ev{color:#FFC24A} .prog-fijo .in1{padding-left:1.5em} .prog-fijo .in2{padding-left:3em} .prog-fijo .in3{padding-left:4.5em}
+.vars{font-family:var(--f-mono);font-size:1.1em;color:#7CF2C8;background:#000;border-radius:10px;padding:6px 14px;border:3px solid #3b3550;white-space:nowrap}
 footer{font-size:.78em;color:var(--tenue);max-width:60em}
 </style>
 </head>
@@ -229,7 +238,7 @@ const CFG={
     creditos:'Foto del canopy: de la profe.'},
   huemul:{tit:'El huemul en la ruta',nom:'Huemul',
     bajada:'En una curva del Camino de los Siete Lagos, guardaparques vieron huemules cruzando la ruta. Ahora sos parte del equipo que diseña un dispositivo para cuidarlos.',
-    luces:[['del cartel','#F2B705']],buzzer:false,boton:false,base:600,
+    luces:[['del cartel','#F2B705'],['roja (¡FRENÁ!)','#E5413A']],buzzer:false,boton:false,base:600,
     foto:'ruta-siete-lagos',quieto:'La curva, sin nada cerca',
     creditos:'Fotos: «Huemul macho (Hippocamelus bisulcus)», Alejandro Aguilar C., CC BY 4.0; «Camino de los Siete Lagos», Albasmalko, dominio público. Wikimedia Commons.'},
 };
@@ -297,10 +306,17 @@ const BLOQUES=[
   {t:'sonar',c:'salida',txt:'sonar',nuevo:()=>({t:'sonar',s:'sirena'}),solo:'canopy'},
   {t:'esperar',c:'control',txt:'esperar',nuevo:()=>({t:'esperar',n:1})},
   {t:'sidist',c:'sensor',txt:'si la distancia es menor que… si no…',nuevo:()=>({t:'sidist',n:10,si:[],no:[]})},
+  {t:'siviento',c:'sensor',txt:'si el viento es mayor que… si no…',nuevo:()=>({t:'siviento',n:10,si:[],no:[]}),solo:'canopy',d:1},
+  {t:'sivel',c:'sensor',txt:'si el auto viene a más de… si no…',nuevo:()=>({t:'sivel',n:10,si:[],no:[]}),solo:'huemul',d:1},
+  {t:'poner',c:'var',txt:'poner una variable en…',nuevo:()=>({t:'poner',v:VARS()[0],n:0}),x:1},
+  {t:'cambiar',c:'var',txt:'sumarle a una variable…',nuevo:()=>({t:'cambiar',v:VARS()[0],n:1}),x:1},
+  {t:'sivar',c:'var',txt:'si la variable… si no…',nuevo:()=>({t:'sivar',v:VARS()[0],op:'>',n:0,si:[],no:[]}),x:1},
   {t:'sumar',c:'var',txt:'sumar 1 al contador',nuevo:()=>({t:'sumar'}),v:1},
   {t:'cero',c:'var',txt:'volver el contador a 0',nuevo:()=>({t:'cero'}),v:1},
   {t:'sicont',c:'var',txt:'si el contador es… si no…',nuevo:()=>({t:'sicont',n:3,si:[],no:[]}),v:1},
 ];
+const VARS=()=>V==='canopy'?['segundos','ocupada']:['segundos'];
+const OPS={'>':'es mayor que','<':'es menor que','=':'es igual a'};
 const POR_T=Object.fromEntries(BLOQUES.map(b=>[b.t,b]));
 const EVENTOS=[
   {k:'empezar',cls:'empezar',txt:'al encender',fija:true},
@@ -316,16 +332,22 @@ function enPalabras(pr){
     case 'prender':return 'prender '+nLuz(p.l);case 'apagar':return 'apagar '+nLuz(p.l);
     case 'sonar':return 'sonar '+p.s;case 'esperar':return 'esperar '+p.n+' s';
     case 'sidist':return 'si distancia < '+p.n+' cm ['+lista(p.si)+'] si no ['+lista(p.no)+']';
+    case 'siviento':return 'si viento > '+p.n+' km/h ['+lista(p.si)+'] si no ['+lista(p.no)+']';
+    case 'sivel':return 'si auto a más de '+p.n+' km/h ['+lista(p.si)+'] si no ['+lista(p.no)+']';
+    case 'poner':return p.v+' = '+p.n;case 'cambiar':return p.v+' += '+p.n;
+    case 'sivar':return 'si '+p.v+' '+p.op+' '+p.n+' ['+lista(p.si)+'] si no ['+lista(p.no)+']';
     case 'sumar':return 'contador +1';case 'cero':return 'contador = 0';
     case 'sicont':return 'si contador es '+p.n+' ['+lista(p.si)+'] si no ['+lista(p.no)+']';}};
   const lista=l=>(l||[]).map(paso).join('; ');
   return eventos().filter(ev=>pr[ev.k]&&(pr[ev.k].length||ev.k!=='empezar')).map(ev=>ev.txt.toUpperCase()+': '+(lista(pr[ev.k])||'(nada)')).join(' | ')||'(vacío)';
 }
 
-let prog=null, destino=null, conVar=false, alCambiar=()=>{};
+let prog=null, destino=null, conVar=false, conDos=false, conX=false, alCambiar=()=>{};
 function selLuz(p){const s=el('select');C.luces.forEach(([n],i)=>{const o=el('option',null,n);o.value=i+1;s.append(o)});s.value=p.l;s.onchange=()=>{p.l=+s.value;cambio()};return s}
 function numero(p,k,min,max,paso){const i=el('input');i.type='number';i.min=min;i.max=max;i.step=paso;i.value=p[k];i.onchange=()=>{let v=parseFloat(i.value);if(isNaN(v))v=min;v=Math.max(min,Math.min(max,v));p[k]=v;i.value=v;cambio()};return i}
 const sp=s=>el('span',null,s);
+function selVar(p){const s=el('select');VARS().forEach(v=>s.append(el('option',null,v)));s.value=p.v;s.onchange=()=>{p.v=s.value;cambio()};return s}
+const compara=(a,op,n)=>op==='>'?a>n:op==='<'?a<n:a===n;
 function dibujarPaso(p,lista,idx){
   const b=POR_T[p.t],caja=el('div','blk'),li=el('div','linea '+b.c);
   li.dataset.id=p._id=p._id||Math.random().toString(36).slice(2);
@@ -335,6 +357,11 @@ function dibujarPaso(p,lista,idx){
     case 'sonar':{li.append(sp('sonar'));const s=el('select');Object.keys(SONIDOS).forEach(v=>s.append(el('option',null,v)));s.value=p.s;s.onchange=()=>{p.s=s.value;cambio()};li.append(s);break}
     case 'esperar':li.append(sp('esperar'),numero(p,'n',0.5,30,0.5),sp('segundos'));break;
     case 'sidist':{li.append(sp('si la distancia es menor que'));const n=numero(p,'n',0,1000,10);n.style.width='5em';li.append(n,sp('cm'));break}
+    case 'siviento':li.append(sp('si el viento es mayor que'),numero(p,'n',0,200,5),sp('km/h'));break;
+    case 'sivel':li.append(sp('si el auto viene a más de'),numero(p,'n',0,200,5),sp('km/h'));break;
+    case 'poner':li.append(sp('poner'),selVar(p),sp('en'),numero(p,'n',-100,1000,1));break;
+    case 'cambiar':li.append(sp('sumar'),numero(p,'n',-10,10,1),sp('a'),selVar(p));break;
+    case 'sivar':{li.append(sp('si'),selVar(p));const o=el('select');Object.entries(OPS).forEach(([k,t])=>{const x=el('option',null,t);x.value=k;o.append(x)});o.value=p.op;o.onchange=()=>{p.op=o.value;cambio()};li.append(o,numero(p,'n',-100,1000,1));break}
     case 'sumar':li.append(sp('sumar 1 al contador'));break;
     case 'cero':li.append(sp('volver el contador a 0'));break;
     case 'sicont':li.append(sp('si el contador es'),numero(p,'n',1,50,1));break;
@@ -349,7 +376,7 @@ function dibujarLista(lista,cls){
   const a=el('button','agregar'+(destino===lista?' activo':''),'+ agregar');a.type='button';
   a.onclick=()=>{destino=destino===lista?null:lista;dibujarProg()};d.append(a);
   if(destino===lista){const pal=el('div','paleta');
-    BLOQUES.filter(b=>(conVar||!b.v)&&(!b.solo||b.solo===V)).forEach(b=>{const bt=el('button',b.c,b.txt);bt.type='button';bt.onclick=()=>{lista.push(b.nuevo());destino=null;cambio()};pal.append(bt)});
+    BLOQUES.filter(b=>(conVar||!b.v)&&(conDos||!b.d)&&(conX||!b.x)&&(!b.solo||b.solo===V)).forEach(b=>{const bt=el('button',b.c,b.txt);bt.type='button';bt.onclick=()=>{lista.push(b.nuevo());destino=null;cambio()};pal.append(bt)});
     d.append(pal)}
   return d;
 }
@@ -369,24 +396,27 @@ function cambio(){alCambiar();dibujarProg()}
 /* ================= correr en el papel (para corregir) ================= */
 // tiempo simulado: «esperar» y «sonar» hacen pasar el tiempo; lo que mide el sensor depende del tiempo.
 const durSon=s=>SONIDOS[s].reduce((a,[,ms])=>a+ms,0)/1000;
-function maquina(pr,distEn){
-  const S={L:[0,0],t:0,c:0,primerSon:null};
+function maquina(pr,distEn,extraEn=()=>0){
+  const S={L:[0,0],t:0,c:0,primerSon:null,vars:{}};const vv=k=>S.vars[k]||0;
   function run(l){for(const p of l||[])switch(p.t){
     case 'prender':S.L[p.l-1]=1;break;
     case 'apagar':S.L[p.l-1]=0;break;
     case 'sonar':if(S.primerSon==null)S.primerSon=S.t;S.t+=durSon(p.s);break;
     case 'esperar':S.t+=p.n;break;
     case 'sidist':run(distEn(S.t)<p.n?p.si:p.no);break;
+    case 'siviento':case 'sivel':run(extraEn(S.t)>p.n?p.si:p.no);break;
+    case 'poner':S.vars[p.v]=p.n;break;case 'cambiar':S.vars[p.v]=vv(p.v)+p.n;break;
+    case 'sivar':run(compara(vv(p.v),p.op,p.n)?p.si:p.no);break;
     case 'sumar':S.c++;break;case 'cero':S.c=0;break;
     case 'sicont':run(S.c===p.n?p.si:p.no);break;}}
   return {S,run};
 }
 // corre todo hasta el segundo T. botones: cuándo aprietan. fotos: cuándo se mira cómo están las luces.
-function simular(pr,distEn,botones,T,fotos){
-  const {S,run}=maquina(pr,distEn);run(pr.empezar);
+function simular(pr,distEn,botones,T,fotos,extraEn){
+  const {S,run}=maquina(pr,distEn,extraEn);run(pr.empezar);
   const bs=[...(botones||[])],fs=[...(fotos||[])].sort((a,b)=>a-b),snap={};let n=0;
   const mirar=()=>{while(fs.length&&fs[0]<=S.t){snap[fs.shift()]={L:[...S.L],c:S.c}}};
-  while(S.t<T&&n++<9000){
+  while(S.t<T&&n++<20000){
     mirar();
     if(bs.length&&bs[0]<=S.t){bs.shift();if(pr.boton)run(pr.boton);mirar()}
     if(pr.siempre)run(pr.siempre);
@@ -467,8 +497,71 @@ function revisarHuemulCuenta(pr){
   return [];
 }
 
+// el viento: con más de 40 km/h nadie sale
+function revisarCanopyViento(pr){
+  const mal=revisarCanopy(pr);if(mal.length)return mal;const c0=CONSEJOS;
+  if(!enSiempre(pr,'siviento').length)return ['Falta la pregunta del viento, adentro de «siempre»: «si el viento es mayor que…».'];
+  const n=Math.min(...enSiempre(pr,'siviento').map(p=>p.n));
+  if(n<10||n>50)return [`Mirá el número del viento: la regla de la base es «más de 40 km/h, nadie sale», y pusiste ${n}.`];
+  const llega=t=>(t>=9&&t<12)?60:500;
+  const b=simular(pr,llega,[1],13,[11],t=>t>=8&&t<20?60:10).snap;
+  if(b[11].L[1])return ['Llegó la persona, pero sopla a 60 km/h y se prendió la verde: la siguiente podría salir con ese viento.'];
+  const c=simular(pr,llega,[1],18,[11,16],t=>t>=14&&t<17?60:10).snap;
+  if(!c[11].L[1])return ['Con el viento tranquilo, llegó la persona y no se prendió la verde.'];
+  if(c[16].L[1])return ['La línea estaba libre y empezó a soplar a 60 km/h: la verde sigue prendida. ¿Qué pregunta tiene que ir primero?'];
+  CONSEJOS=c[16].L[0]?c0:[...c0,'Con viento fuerte, prendé la roja: así se ve de lejos que no se sale.'];
+  return [];
+}
+// el radar: si hay huemul y el auto viene a más de 60, «¡FRENÁ!»
+function revisarHuemulRadar(pr){
+  const mal=revisarHuemul(pr);if(mal.length)return mal;
+  if(!todos(pr).some(p=>p.t==='sivel'))return ['Falta la pregunta del radar: «si el auto viene a más de…».'];
+  const n=Math.min(...todos(pr).filter(p=>p.t==='sivel').map(p=>p.n));
+  if(n<40||n>=90)return [`Mirá el número del radar: la regla es «más de 60 km/h», y pusiste ${n}.`];
+  const hue=t=>(t>=2&&t<8)?150:600;
+  const s=simular(pr,hue,[],10,[3.5,5.5,9],t=>(t>=3&&t<4)?40:(t>=5&&t<6)?90:0).snap;
+  if(s[3.5].L[1])return ['Hay un huemul y pasó un auto despacio, a 40 km/h: igual se prendió «¡FRENÁ!».'];
+  if(!s[5.5].L[1])return ['Hay un huemul y viene un auto a 90 km/h: no se prende «¡FRENÁ!».'];
+  if(!s[5.5].L[0])return ['Viene un auto rápido y el cartel del huemul se apagó.'];
+  const s2=simular(pr,t=>(t>=5&&t<6)?400:600,[],7,[5.5],t=>(t>=5&&t<6)?90:0).snap;
+  if(s2[5.5].L[1])return ['No hay ningún huemul y se prendió «¡FRENÁ!» con un auto rápido. El dispositivo cuida huemules: no es una multa.'];
+  CONSEJOS=s[9].L[1]?['Cuando el huemul se va, apagá también «¡FRENÁ!».']:[];
+  return [];
+}
+// variables. Canopy: si alguien lleva más de 90 segundos en el cable, que suene.
+const usaVars=pr=>todos(pr).some(p=>p.t==='poner'||p.t==='cambiar'||p.t==='sivar');
+function revisarCanopyFrenada(pr){
+  const mal=revisarCanopy(pr);if(mal.length)return mal;const c0=CONSEJOS;
+  if(!usaVars(pr))return ['Para contar los segundos hace falta una variable: «poner segundos en…», «sumar 1 a segundos».'];
+  const A=simular(pr,()=>500,[1],115,[]).S;
+  if(A.primerSon==null)return ['Pasaron más de 90 segundos y la persona no llegó: no sonó nada.'];
+  if(A.primerSon<85)return [`La persona salió y sonó a los ${Math.round(A.primerSon-1)} segundos: todavía no habían pasado 90. ¿Cada cuánto suma tu variable?`];
+  const B=simular(pr,t=>(t>=40&&t<43)?60:500,[1],160,[]).S;
+  if(B.primerSon!=null)return ['La persona llegó a los 40 segundos y aun así sonó más tarde. Cuando llega, los segundos tienen que dejar de contar.'];
+  const Cc=simular(pr,t=>((t>=60&&t<63)||(t>=120&&t<123))?60:500,[1,70],210,[]).S;
+  if(Cc.primerSon!=null)return ['Salieron dos personas, una tardó 60 segundos y la otra 50, y sonó igual. Cuando sale alguien, ¿la cuenta vuelve a 0?'];
+  CONSEJOS=c0;return [];
+}
+// variables. Huemul: el cartel queda prendido 10 segundos después de que el huemul se va.
+function revisarHuemulEspera(pr){
+  CONSEJOS=[];
+  const e=estructura(pr,'la banquina');if(e)return [e];
+  const n=umbral(pr);
+  if(n<=150||n>400)return [`Mirá el número del sensor: el huemul está a 150 cm y los autos a 400. Pusiste ${n}.`];
+  if(!usaVars(pr))return ['Para contar los 10 segundos hace falta una variable: «poner segundos en…», «sumar -1 a segundos».'];
+  const dist=t=>((t>=2&&t<5)||(t>=25&&t<27))?150:600;
+  const s=simular(pr,dist,[],45,[1,4,13,18,34,40]).snap;
+  if(s[1].L[0])return ['No hay nada cerca y el cartel ya está prendido.'];
+  if(!s[4].L[0])return ['Hay un huemul en la banquina y el cartel no se prende.'];
+  if(!s[13].L[0])return ['El huemul se fue hace 8 segundos y el cartel ya se apagó: tiene que esperar 10.'];
+  if(s[18].L[0])return ['El huemul se fue hace 13 segundos y el cartel sigue prendido. ¿Cada cuánto cambia tu variable?'];
+  if(!s[34].L[0])return ['Vino otro huemul, se fue hace 7 segundos, y el cartel ya está apagado. ¿La cuenta vuelve a empezar con cada huemul?'];
+  if(s[40].L[0])return ['El segundo huemul se fue hace 13 segundos y el cartel sigue prendido.'];
+  return [];
+}
+
 /* ================= el lugar en pantalla (para probar) ================= */
-let corriendo=0, apretado=false, contador=0, audio=null, cosas=[], reloj=null;
+let vientoFuerte=false, VIVAS={}, corriendo=0, apretado=false, contador=0, audio=null, cosas=[], reloj=null;
 const dormir=ms=>new Promise(r=>setTimeout(r,ms));
 async function espera(ms,id){const fin=Date.now()+ms;while(Date.now()<fin){if(id!==corriendo)throw 'apagado';await dormir(Math.min(20,fin-Date.now()))}}
 function pitar(f,ms){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+ms/1000)}catch(e){}
@@ -481,8 +574,11 @@ function ahora(){const t=Date.now();cosas=cosas.filter(x=>x.hasta>t);
   const act=cosas.filter(x=>x.desde<=t).sort((a,b)=>a.d-b.d)[0];
   return act||{d:C.base,txt:C.quieto,foto:C.foto}}
 const lectura=()=>ahora().d;
+function extraAhora(){if(V==='canopy')return vientoFuerte?60:10;
+  const t=Date.now();return Math.max(0,...cosas.filter(x=>x.desde<=t&&x.hasta>t&&x.vel).map(x=>x.vel))}
+function pintarVars(){const v=$('vars');if(v)v.textContent=VARS().map(k=>k+' = '+(VIVAS[k]||0)).join('  ·  ')}
 function pintarLugar(){const a=ahora(),i=$('simfoto');if(!i){clearInterval(reloj);reloj=null;return}
-  $('lect').textContent='Sensor · '+a.d+' cm';$('simtxt').textContent=a.txt;
+  $('lect').textContent='Sensor · '+a.d+' cm'+(conDos?(V==='canopy'?' · Viento · ':' · Radar · ')+extraAhora()+' km/h':'');$('simtxt').textContent=a.txt;
   const f='img/'+(a.foto||C.foto)+'.jpg';if(!i.src.endsWith(f))i.src=f}
 async function correr(l,id){for(const p of l||[]){if(id!==corriendo)throw 'apagado';marcar(p,true);
   switch(p.t){
@@ -490,11 +586,14 @@ async function correr(l,id){for(const p of l||[]){if(id!==corriendo)throw 'apaga
     case 'sonar':for(const [f,ms] of SONIDOS[p.s]){pitar(f,ms);await espera(ms,id)}break;
     case 'esperar':await espera(p.n*1000,id);break;
     case 'sidist':marcar(p,false);await correr(lectura()<p.n?p.si:p.no,id);break;
+    case 'siviento':case 'sivel':marcar(p,false);await correr(extraAhora()>p.n?p.si:p.no,id);break;
+    case 'poner':VIVAS[p.v]=p.n;pintarVars();break;case 'cambiar':VIVAS[p.v]=(VIVAS[p.v]||0)+p.n;pintarVars();break;
+    case 'sivar':marcar(p,false);await correr(compara(VIVAS[p.v]||0,p.op,p.n)?p.si:p.no,id);break;
     case 'sumar':contador++;pintarCont();break;case 'cero':contador=0;pintarCont();break;
     case 'sicont':marcar(p,false);await correr(contador===p.n?p.si:p.no,id);break;}
   marcar(p,false)}}
 async function encender(){
-  apagar();const id=corriendo=Date.now();contador=0;apretado=false;pintarCont();
+  apagar();const id=corriendo=Date.now();contador=0;VIVAS={};pintarVars();apretado=false;pintarCont();
   $('estado').textContent='Encendido';
   try{await correr(prog.empezar,id);
     while(id===corriendo){
@@ -506,22 +605,26 @@ async function encender(){
 function apagar(){corriendo=0;[0,1].forEach(i=>luz(i,false));document.querySelectorAll('.linea.activa').forEach(e=>e.classList.remove('activa'));const s=$('estado');if(s)s.textContent=''}
 const BUZ=`<div class="pz"><div class="bz" id="buzzer"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h7l9-8v26l-9-8H7z"/><path d="M30 18c3 3.5 3 8.5 0 12M35 13c6 6 6 16 0 22"/></svg></div><span>buzzer</span></div>`;
 function panelLugar(){
-  const s=el('section','base');s.setAttribute('aria-label','Para probar el dispositivo');cosas=[];
+  const s=el('section','base');s.setAttribute('aria-label','Para probar el dispositivo');cosas=[];vientoFuerte=false;VIVAS={};
   const luces=V==='huemul'
-    ?`<div class="pz"><div class="luz cartel" style="--c:${C.luces[0][1]}">¡CUIDADO!<br>HUEMULES</div><span>el cartel</span></div>`
+    ?`<div class="pz"><div class="luz cartel" style="--c:${C.luces[0][1]}">¡CUIDADO!<br>HUEMULES</div><span>el cartel</span></div>`+(conDos?`<div class="pz"><div class="luz cartel" style="--c:${C.luces[1][1]};color:#fff">¡FRENÁ!</div><span>luz roja</span></div>`:'')
     :C.luces.map(([n,c])=>`<div class="pz"><div class="luz" style="--c:${c}"></div><span>luz ${n}</span></div>`).join('')+BUZ;
   s.innerHTML=`<div class="escena-sim"><img id="simfoto" src="img/${C.foto}.jpg" alt=""><div class="chip" id="lect"></div><div class="estado-sim" id="simtxt"></div></div>
     <div class="tablero"><div class="rot" style="color:#cfc8e6">${V==='canopy'?'En la plataforma de salida':'Al costado de la ruta'}</div>
-      <div class="luces">${luces}${conVar?'<div class="pz"><div class="cont" id="cont">0</div><span>contador</span></div>':''}</div></div>`;
+      <div class="luces">${luces}${conVar?'<div class="pz"><div class="cont" id="cont">0</div><span>contador</span></div>':''}${conX?'<div class="pz"><div class="vars" id="vars"></div><span>variables</span></div>':''}</div></div>`;
   const c=el('div','ctrl');
   const boton=(txt,fn)=>{const b=el('button',null,txt);b.type='button';b.onclick=fn;c.append(b)};
-  const pasa=(ms,d,txt,foto,demora=0)=>{const t=Date.now()+demora;cosas.push({desde:t,hasta:t+ms,d,txt,foto})};
+  const pasa=(ms,d,txt,foto,demora=0,vel=0)=>{const t=Date.now()+demora;cosas.push({desde:t,hasta:t+ms,d,txt,foto,vel})};
   if(V==='canopy'){
     boton('Largar a alguien (botón)',()=>{if(corriendo)apretado=true;pasa(6000,500,'Va por el cable… desde la llegada todavía no se la ve');pasa(3000,60,'¡Llegó a la plataforma de llegada!',null,6000)});
+    if(conX)boton('Largar y que quede frenada',()=>{if(corriendo)apretado=true;pasa(120000,500,'Quedó frenada a mitad del cable…')});
     boton('Pasa quien guía',()=>pasa(1500,200,'Quien guía camina por la plataforma de llegada'));
+    if(conDos){const b=el('button',null,'Sopla viento fuerte');b.type='button';b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{vientoFuerte=!vientoFuerte;b.setAttribute('aria-pressed',vientoFuerte);b.textContent=vientoFuerte?'Calmar el viento':'Sopla viento fuerte'};c.append(b)}
   }else{
     boton('Se acerca un huemul',()=>pasa(4000,150,'Un huemul en la banquina','huemul'));
-    boton('Pasa un auto',()=>pasa(1200,400,'Pasa un auto por la ruta'));
+    boton(conDos?'Pasa un auto (40 km/h)':'Pasa un auto',()=>pasa(1500,400,'Pasa un auto por la ruta, despacio',null,0,40));
+    if(conDos)boton('Pasa un auto rápido (90 km/h)',()=>pasa(1500,400,'Pasa un auto rápido por la ruta',null,0,90));
   }
   s.append(c);
   const f=el('div','fila');f.style.justifyContent='center';
@@ -529,7 +632,7 @@ function panelLugar(){
   const off=el('button','btn','■ Apagar');off.type='button';off.onclick=apagar;
   const st=el('span','etq');st.id='estado';
   f.append(on,off,st);s.append(f);
-  if(!reloj)reloj=setInterval(pintarLugar,100);setTimeout(pintarLugar,0);
+  if(!reloj)reloj=setInterval(pintarLugar,100);setTimeout(()=>{pintarLugar();pintarVars()},0);
   return s;
 }
 
@@ -611,22 +714,61 @@ function caja(cont,clave,herr,revisa){
   return ()=>({c:'Caja de herramientas: qué eligió',t:'auto',q:r.sel.join(', ')||'(nada)',i:r.i,ok:!!r.ok,ok1:!!r.ok1,p:0,s:!r.ok,sg:0});
 }
 
+// seguir el programa a mano: una fila por momento, se completa y se corrige toda junta
+function traza(cont,clave,preg,cols,filas){
+  const it=el('div','item');it.append(el('p',null,preg));
+  const r=E.r[clave]||(E.r[clave]={i:0,ok:false,v:{}});
+  if(cont._bloq)it.hidden=true; if(!r.ok)cont._bloq=true; it.dataset.ok=r.ok?'1':'';
+  const tb=el('table','traza');const hd=el('tr');['','Lo que pasa',...cols.map(c=>c.n)].forEach(h=>hd.append(el('th',null,h)));tb.append(hd);
+  const celdas=[];
+  filas.forEach((f,i)=>{const tr=el('tr');tr.append(el('td',null,String(i+1)),el('td',null,f.pasa));
+    cols.forEach((c,j)=>{const td=el('td');const k=i+'-'+j;let inp;
+      if(c.num){inp=el('input');inp.type='number';inp.style.width='4.5em'}
+      else{inp=el('select');inp.append(el('option',null,'—'));c.ops.forEach(o=>inp.append(el('option',null,o)))}
+      inp.value=r.v[k]!=null?r.v[k]:(c.num?'':'—');inp.disabled=r.ok;inp.setAttribute('aria-label',c.n+', momento '+(i+1));
+      inp.oninput=inp.onchange=()=>{r.v[k]=inp.value;guardar()};
+      td.append(inp);tr.append(td);celdas.push([td,k,String(f.ok[j]),inp])});
+    tb.append(tr)});
+  const res=el('p','res');const bt=el('button','btn lleno','Comprobar la tabla');bt.type='button';bt.hidden=r.ok;
+  bt.onclick=()=>{r.i++;let malas=0;
+    celdas.forEach(([td,k,ok])=>{const b=String(r.v[k]!=null?r.v[k]:'').trim()===ok;td.classList.toggle('malt',!b);if(!b)malas++});
+    if(!malas){r.ok=true;r.ok1=r.i===1;guardar();celdas.forEach(x=>x[3].disabled=true);bt.hidden=true;res.className='res bien';res.textContent='✓ ¡Seguiste el programa paso a paso!';it.dataset.ok='1';destapar(it)}
+    else{guardar();res.className='res mal';res.textContent=`Hay ${malas} casilla${malas>1?'s':''} que no. Están en rojo: volvé a leer el programa.`}};
+  if(r.ok){res.className='res bien';res.textContent='✓ ¡Seguiste el programa paso a paso!'}
+  const w=el('div','traza-w');w.append(tb);it.append(w,bt,res);cont.append(it);
+  return ()=>({c:preg,t:'auto',q:filas.map((f,i)=>`${i+1}) `+cols.map((c,j)=>r.v[i+'-'+j]||'—').join(' / ')).join(' · '),i:r.i,ok:!!r.ok,ok1:!!r.ok1,p:0,s:!r.ok,sg:0});
+}
+function tablaDatos(cont,cab,filas){
+  const w=el('div','traza-w');const tb=el('table','traza');const hd=el('tr');cab.forEach(h=>hd.append(el('th',null,h)));tb.append(hd);
+  filas.forEach(f=>{const tr=el('tr');f.forEach(x=>tr.append(el('td',null,String(x))));tb.append(tr)});w.append(tb);cont.append(w);
+}
+function progFijo(cont,lineas){const d=el('div','prog-fijo');d.innerHTML=lineas.join('');cont.append(d)}
+const EV=t=>`<div class="ev">${t}</div>`, I1=t=>`<div class="in1">${t}</div>`, I2=t=>`<div class="in2">${t}</div>`, I3=t=>`<div class="in3">${t}</div>`;
+
 const PROG_INICIO={
   canopy:()=>({empezar:[],siempre:[]}),
   canopyCuenta:()=>copia(E.progs.canopy||{empezar:[],siempre:[]}),
   huemul:()=>({empezar:[],siempre:[]}),
   huemulCuenta:()=>copia(E.progs.huemul||{empezar:[],siempre:[]}),
+  canopyViento:()=>copia(E.progs.canopy||{empezar:[],siempre:[]}),
+  huemulRadar:()=>copia(E.progs.huemul||{empezar:[],siempre:[]}),
+  canopyFrenada:()=>copia(E.progs.canopy||{empezar:[],siempre:[]}),
+  huemulEspera:()=>({empezar:[],siempre:[]}),
 };
 const PISTAS={
   canopy:['Cuando aprietan el botón (salió alguien): prender la roja. En «siempre»: si la distancia es menor que 100, prender la verde.','El «si no» puede quedar vacío: si no hay nadie en la llegada, la luz se queda como estaba.'],
   canopyCuenta:['¿Por dónde pasa el programa una sola vez por persona? Por el botón: ahí va «sumar 1 al contador».','Después de sumar: «si el contador es '+N_GRUPO+'» → sonar.'],
   huemul:['Adentro de «siempre»: «si la distancia es menor que 300».','En el «sí»: prender el cartel. En el «si no»: apagarlo.'],
+  canopyViento:['Lo primero que pregunta «siempre»: «si el viento es mayor que 40». En el «sí»: apagar la verde y prender la roja.','En el «si no» va lo de antes: «si la distancia es menor que 100» → verde.'],
+  huemulRadar:['Adentro del «sí» del huemul, otra pregunta: «si el auto viene a más de 60».','En ese «sí»: prender la roja. En su «si no»: apagarla. Y cuando no hay huemul, apagá las dos.'],
+  canopyFrenada:['Dos variables: «ocupada» (1 si hay alguien en el cable, 0 si no) y «segundos». Botón: poner ocupada en 1 y segundos en 0. Cuando el sensor ve que llega: poner ocupada en 0.','En «siempre», después de lo del sensor: esperar 1 segundo; si ocupada es igual a 1 → sumar 1 a segundos. Y si segundos es mayor que 90 → sonar.'],
+  huemulEspera:['La variable «segundos» es una cuenta regresiva: cuando el sensor ve al huemul, poner segundos en 10.','En «siempre»: esperar 1 segundo y sumar -1 a segundos. Si segundos es mayor que 0 → prender el cartel; si no → apagarlo.'],
   huemulCuenta:['«Sumar 1 al contador» va en el «sí», junto con prender el cartel.','Mientras el huemul está, el programa pasa por el «sí» muchas veces. Después de sumar: «esperar 5 segundos».'],
 };
-const NOMBRE_PROG={canopy:'Programa · la línea libre',canopyCuenta:'Programa · todo el grupo',huemul:'Programa · el cartel',huemulCuenta:'Programa · contar los cruces'};
-const REVISA={canopy:revisarCanopy,canopyCuenta:revisarCanopyCuenta,huemul:revisarHuemul,huemulCuenta:revisarHuemulCuenta};
-function armar(cont,k,conV){
-  conVar=conV;destino=null;
+const NOMBRE_PROG={canopy:'Programa · la línea libre',canopyCuenta:'Programa · todo el grupo',huemul:'Programa · el cartel',canopyViento:'Programa · el viento',huemulRadar:'Programa · el radar',canopyFrenada:'Programa · variables: la persona frenada',huemulEspera:'Programa · variables: el cartel espera',huemulCuenta:'Programa · contar los cruces'};
+const REVISA={canopyViento:revisarCanopyViento,huemulRadar:revisarHuemulRadar,canopyFrenada:revisarCanopyFrenada,huemulEspera:revisarHuemulEspera,canopy:revisarCanopy,canopyCuenta:revisarCanopyCuenta,huemul:revisarHuemul,huemulCuenta:revisarHuemulCuenta};
+function armar(cont,k,conV,conD,conXX){
+  conVar=conV;conDos=!!conD;conX=!!conXX;destino=null;
   prog=E.progs[k]?copia(E.progs[k]):PROG_INICIO[k]();
   alCambiar=()=>{E.progs[k]=copia(prog);guardar()};
   const tr=el('div','trabajo');
@@ -698,7 +840,23 @@ const PASOS_CANOPY=[
     c.append(el('p','ayuda','Probalo: encendé, largá a alguien y mirá las luces mientras cruza.'));
     return armar(c,'canopy',false);
   }},
-  {t:'Todo el grupo',g:'Si seguís',f(c){
+  {t:'Seguir el programa',g:'Más difícil',f(c){
+    c.append(el('p','txt','Otro equipo armó este programa para el canopy. Antes de cargarlo en el dispositivo, hay que seguirlo a mano, momento por momento.'));
+    progFijo(c,[EV('cuando aprietan el botón'),I1('prender luz roja'),I1('apagar luz verde'),I1('sumar 1 al contador'),EV('siempre, una y otra vez'),I1('si la distancia es menor que 100 cm'),I2('prender luz verde'),I2('apagar luz roja'),I1('si no: (nada)')]);
+    const q=traza(c,'c-traza','Completá qué luz queda prendida y cuánto marca el contador después de cada momento.',
+      [{n:'Luz prendida',ops:['ninguna','roja','verde','las dos']},{n:'Contador',num:true}],
+      [{pasa:'Encienden el dispositivo. Sensor: 500 cm',ok:['ninguna',0]},
+       {pasa:'Quien guía aprieta el botón',ok:['roja',1]},
+       {pasa:'Sensor: 200 cm',ok:['roja',1]},
+       {pasa:'Sensor: 60 cm',ok:['verde',1]},
+       {pasa:'Sensor: 500 cm',ok:['verde',1]},
+       {pasa:'Quien guía aprieta el botón',ok:['roja',2]},
+       {pasa:'Sensor: 100 cm',ok:['roja',2]},
+       {pasa:'Sensor: 95 cm',ok:['verde',2]}]);
+    const q2=opcion(c,'c-traza-100','En el momento 7 el sensor marcó 100 cm. ¿Por qué no se prendió la verde?',['Porque 100 no es menor que 100','Porque el sensor anda mal','Porque el contador es 2'],0,'«Menor que 100» deja afuera al 100.');
+    return ()=>[q(),q2()];
+  }},
+  {t:'Todo el grupo',g:'Más difícil',f(c){
     escena(c,FOTO('bolson-canopy','Una persona cruzando por el cable del canopy'),[
       'Los grupos son de '+N_GRUPO+' personas.',
       'Quien guía quiere saber cuándo cruzaron todas, sin contar con los dedos.']);
@@ -708,7 +866,42 @@ const PASOS_CANOPY=[
     const t=texto(c,'c-donde-cuenta','¿Dónde pusiste «sumar 1»? ¿Por qué ahí?','Opcional.');
     return ()=>[fx(),t()];
   }},
-  {t:'Lo que guarda',g:'Si seguís',f(c){
+  {t:'El viento',g:'Más difícil',f(c){
+    escena(c,FOTO('bolson-canopy','Una persona cruzando por el cable del canopy'),[
+      'El cuaderno de la base: «Domingo: con viento fuerte, una persona quedó frenada a mitad del cable media hora».',
+      'La base suma un segundo sensor en la salida: un <b>anemómetro</b>, que mide el viento en km/h.',
+      'La regla: con viento de <b>más de 40 km/h</b>, no sale nadie.']);
+    const q1=opcion(c,'c-v1','Llegó la persona anterior, pero sopla a 55 km/h. ¿Qué luz tiene que estar prendida?',['Verde','Roja'],1,'Tienen que pasar las dos cosas: que la línea esté libre Y que no sople fuerte.');
+    const q2=opcion(c,'c-v2','Sopla a 40 km/h justo. Con «si el viento es mayor que 40», ¿se puede salir?',['Sí: 40 no es mayor que 40','No'],0,'Igual que antes con el 100: el borde queda afuera.');
+    meta(c,['Sumá el viento al programa: <b>con más de 40 km/h, la verde apagada</b>, aunque la línea esté libre.']);
+    c.append(el('p','ayuda','Probalo con «Sopla viento fuerte» antes y después de que llegue alguien.'));
+    const fx=armar(c,'canopyViento',false,true);
+    return ()=>[q1(),q2(),fx()];
+  }},
+  {t:'Los datos',g:'Más difícil',f(c){
+    c.append(el('p','txt','El dispositivo guarda la hora en que sale y llega cada persona. Esto es lo que guardó con un grupo del sábado.'));
+    tablaDatos(c,['Persona','Salió','Llegó'],[['1','10:00:00','10:00:40'],['2','10:02:00','10:02:45'],['3','10:04:00','10:04:38'],['4','10:06:00','10:08:10'],['5','10:09:00','10:09:42']]);
+    const q=[
+      opcion(c,'c-d1','¿Cuántos segundos tardó la persona 2?',['45','2','245'],0,'De 10:02:00 a 10:02:45.'),
+      opcion(c,'c-d2','¿Quién tardó más?',['La 1','La 4','La 5'],1,'2 minutos y 10 segundos: 130 segundos.'),
+      opcion(c,'c-d3','¿Qué fracción del grupo cruzó en menos de un minuto?',['4/5','1/5','5/4'],0,'4 de las 5 personas.'),
+      opcion(c,'c-d4','Sin contar a la 4, ¿cuánto se tarda normalmente?',['Unos 40 segundos','Unos 2 minutos','Unos 10 segundos'],0,'Entre 38 y 45 segundos.'),
+      opcion(c,'c-d5','Con esto, ¿qué regla le sumarías al dispositivo?',['Si alguien lleva más de 90 segundos sin llegar, que suene','Que nunca suene','Que la verde se prenda cada 40 segundos'],0,'Eso es lo que vas a programar ahora.'),
+    ];
+    return ()=>q.map(f=>f());
+  }},
+  {t:'Variables: la persona frenada',g:'Más difícil',f(c){
+    c.append(el('p','txt','Si alguien queda frenada a mitad del cable, la base tiene que enterarse. Para eso el dispositivo tiene que recordar cosas mientras pasa el tiempo: eso es una variable.'));
+    meta(c,['<b>segundos</b>: cuántos segundos lleva en el cable la persona que salió','<b>ocupada</b>: 1 si hay alguien en el cable, 0 si no']);
+    const q1=opcion(c,'c-x1','La persona salió y el dispositivo hace «esperar 1 segundo, sumar 1 a segundos» una y otra vez. Después de 30 vueltas, ¿cuánto vale segundos?',['1','30','90'],1,'Suma 1 por segundo.');
+    const q2=opcion(c,'c-x2','La persona llegó a los 40 segundos. ¿Qué tiene que pasar con la cuenta?',['Tiene que parar: ocupada pasa a 0','Tiene que seguir','Tiene que llegar a 90'],0,'Si sigue contando, a los 90 suena sin que nadie esté en el cable.');
+    const q3=opcion(c,'c-x3','Sale la siguiente persona. ¿Qué hacés con segundos?',['La dejo como estaba','La pongo en 0','Le sumo 90'],1,'Cada persona empieza su propia cuenta.');
+    meta(c,['Programá: <b>si alguien lleva más de 90 segundos en el cable, que suene</b>. Si llega antes, nada.']);
+    c.append(el('p','ayuda','Probalo con «Largar y que quede frenada» y mirá cómo cambian las variables. (En la prueba podés poner 10 en vez de 90 para no esperar tanto; para comprobar, volvé a 90.)'));
+    const fx=armar(c,'canopyFrenada',false,false,true);
+    return ()=>[q1(),q2(),q3(),fx()];
+  }},
+  {t:'Lo que guarda',g:'Más difícil',f(c){
     c.append(el('p','txt','El dispositivo ya funciona en la base del canopy. Pensá qué puede salir mal, y qué guarda.'));
     const q1=opcion(c,'c-doble','Quien guía apretó el botón dos veces sin querer. ¿Qué pasa con el contador?',['Cuenta una persona de más','No pasa nada','Se apaga'],0,'Cuenta apretadas, no personas.');
     const q2=texto(c,'c-datos','Si el dispositivo guarda la hora de cada salida y de cada llegada, ¿qué se sabe de cada persona?','','Por ejemplo…');
@@ -756,7 +949,22 @@ const PASOS_HUEMUL=[
     c.append(el('p','ayuda','Probalo: encendé, hacé que se acerque un huemul y que pase un auto.'));
     return armar(c,'huemul',false);
   }},
-  {t:'Contar los cruces',g:'Si seguís',f(c){
+  {t:'Seguir el programa',g:'Más difícil',f(c){
+    c.append(el('p','txt','Otro equipo de guardaparques armó este programa. Antes de colgarlo en la curva, hay que seguirlo a mano, momento por momento.'));
+    progFijo(c,[EV('siempre, una y otra vez'),I1('si la distancia es menor que 300 cm'),I2('prender el cartel'),I2('sumar 1 al contador'),I2('esperar 5 segundos'),I1('si no'),I2('apagar el cartel')]);
+    const q=traza(c,'h-traza','Completá cómo queda el cartel y cuánto marca el contador después de cada momento.',
+      [{n:'El cartel',ops:['prendido','apagado']},{n:'Contador',num:true}],
+      [{pasa:'Encienden el dispositivo. Sensor: 600 cm',ok:['apagado',0]},
+       {pasa:'Sensor: 400 cm (pasa un auto)',ok:['apagado',0]},
+       {pasa:'Sensor: 150 cm (un huemul)',ok:['prendido',1]},
+       {pasa:'Pasaron los 5 segundos. Sensor: 150 cm (el huemul sigue ahí)',ok:['prendido',2]},
+       {pasa:'Sensor: 600 cm',ok:['apagado',2]},
+       {pasa:'Sensor: 300 cm',ok:['apagado',2]},
+       {pasa:'Sensor: 290 cm',ok:['prendido',3]}]);
+    const q2=opcion(c,'h-traza-2','En el momento 4 el contador sumó otra vez, pero era el mismo huemul. ¿Qué pasó?',['Se quedó más de 5 segundos y lo contó dos veces','Llegó otro huemul','El sensor anda mal'],0,'El contador cuenta las veces que el programa pasa por ahí, no los huemules.');
+    return ()=>[q(),q2()];
+  }},
+  {t:'Contar los cruces',g:'Más difícil',f(c){
     escena(c,FOTO('huemul','Un huemul macho en el bosque'),[
       'Al equipo de guardaparques le sirve saber cuántas veces se acercan los huemules a la ruta.',
       'Así saben en qué época el tramo es más peligroso.']);
@@ -766,7 +974,42 @@ const PASOS_HUEMUL=[
     const t=texto(c,'h-arreglo','¿Qué le cambiaste para que cuente bien?','Opcional.');
     return ()=>[fx(),t()];
   }},
-  {t:'Lo que guarda',g:'Si seguís',f(c){
+  {t:'El radar',g:'Más difícil',f(c){
+    escena(c,FOTO('ruta-siete-lagos','El Camino de los Siete Lagos'),[
+      'Quien maneja rápido no llega a frenar, aunque vea el cartel.',
+      'El equipo suma un <b>radar</b>: un segundo sensor que mide a cuántos km/h viene cada auto.',
+      'Si hay un huemul <b>y</b> un auto viene a <b>más de 60 km/h</b>, se prende una luz roja: «¡FRENÁ!».']);
+    const q1=opcion(c,'h-r1','No hay ningún huemul y pasa un auto a 100 km/h. ¿Se prende «¡FRENÁ!»?',['Sí','No'],1,'El dispositivo cuida huemules: no es una multa.');
+    const q2=opcion(c,'h-r2','Hay un huemul y el auto viene a 60 km/h justo. Con «más de 60», ¿se prende?',['Sí','No: 60 no es más que 60'],1,'El borde queda afuera.');
+    meta(c,['Sumá el radar: <b>huemul cerca y auto a más de 60</b> → «¡FRENÁ!». Si falta una de las dos cosas, apagada.']);
+    c.append(el('p','ayuda','Probalo: acercá un huemul y hacé pasar un auto despacio y uno rápido.'));
+    const fx=armar(c,'huemulRadar',false,true);
+    return ()=>[q1(),q2(),fx()];
+  }},
+  {t:'Los datos',g:'Más difícil',f(c){
+    c.append(el('p','txt','El dispositivo estuvo una semana en la curva. Esto es lo que guardó el contador, día por día.'));
+    tablaDatos(c,['Día','Huemules','De noche'],[['Lunes',2,2],['Martes',0,0],['Miércoles',3,2],['Jueves',1,1],['Viernes',4,3],['Sábado',0,0],['Domingo',2,1]]);
+    const q=[
+      opcion(c,'h-d1','¿Cuántos huemules se acercaron en toda la semana?',['10','12','14'],1,'2 + 0 + 3 + 1 + 4 + 0 + 2.'),
+      opcion(c,'h-d2','¿Cuántos fueron de noche?',['9','3','12'],0,'2 + 0 + 2 + 1 + 3 + 0 + 1.'),
+      opcion(c,'h-d3','¿Qué fracción de los cruces fue de noche?',['9/12, o sea 3/4','1/2','3/12'],0,'Tres de cada cuatro.'),
+      opcion(c,'h-d4','¿Qué día fue el más peligroso?',['El lunes','El viernes','El domingo'],1,'4 huemules.'),
+      opcion(c,'h-d5','Los huemules se esconden entre los árboles y vuelven a salir. ¿Qué le cambiarías al cartel?',['Que quede prendido un rato después de que el huemul se va','Que se apague apenas deja de verlo','Sacarlo'],0,'Eso es lo que vas a programar ahora.'),
+    ];
+    return ()=>q.map(f=>f());
+  }},
+  {t:'Variables: el cartel espera',g:'Más difícil',f(c){
+    c.append(el('p','txt','El huemul se mete entre los árboles y a los pocos segundos vuelve a salir. Por eso el cartel tiene que quedar prendido 10 segundos después de que el sensor deja de verlo. Para eso, el dispositivo tiene que recordar cuánto falta: una variable.'));
+    meta(c,['<b>segundos</b>: cuántos segundos faltan para apagar el cartel (una cuenta regresiva)']);
+    const q1=opcion(c,'h-x1','El sensor ve al huemul y el programa hace «poner segundos en 10». Después, cada segundo, «sumar -1 a segundos». ¿Cuánto vale a los 4 segundos de que se fue?',['4','6','10'],1,'10 − 4 = 6.'),
+      q2=opcion(c,'h-x2','¿Cuándo se apaga el cartel?',['Cuando segundos llega a 0','Cuando segundos llega a 10','Nunca'],0,'«Si segundos es mayor que 0» → prendido. Si no → apagado.'),
+      q3=opcion(c,'h-x3','Mientras el huemul sigue ahí, el programa pone segundos en 10 una y otra vez. ¿Qué pasa con la cuenta?',['Nunca baja de 10: arranca recién cuando se va','Baja igual','Se pone en 0'],0,'Por eso la cuenta empieza cuando el huemul se va.');
+    meta(c,['Programá: <b>el cartel se prende con el huemul y se apaga 10 segundos después de que se va</b>.']);
+    c.append(el('p','ayuda','Probalo con «Se acerca un huemul» y mirá cómo baja la variable.'));
+    const fx=armar(c,'huemulEspera',false,false,true);
+    return ()=>[q1(),q2(),q3(),fx()];
+  }},
+  {t:'Lo que guarda',g:'Más difícil',f(c){
     c.append(el('p','txt','El dispositivo ya funciona en la curva. Pensá qué puede salir mal, y qué guarda.'));
     const q1=opcion(c,'h-perro','Un perro se echó al lado del poste toda la tarde. ¿Qué pasa con el cartel?',['Queda prendido toda la tarde','Se apaga','Titila'],0,'Y quien maneja se acostumbra a verlo prendido.');
     const q2=texto(c,'h-datos','Si el dispositivo guarda la hora de cada huemul que se acerca, ¿a quién le sirve esa información? ¿A quién no se la darías?','','Por ejemplo…');
@@ -822,7 +1065,7 @@ function pintar(){
   const sg=el('button','btn lleno grande',E.paso===PASOS.length-1?'Mandar y terminar →':'Mandar y seguir →');sg.type='button';
   sg.onclick=()=>{guardarPaso();irA(E.paso+1)};der.append(sg);
   nav.append(izq,der);c.append(nav);
-  if(E.paso===2){const n=el('p','ayuda','¡Con esto el dispositivo está listo! Si te queda tiempo, hay más.');n.style.textAlign='right';c.append(n)}
+  if(E.paso===2){const n=el('p','ayuda','¡El dispositivo funciona! Ahora vienen los desafíos más difíciles.');n.style.textAlign='right';c.append(n)}
   pintarLlego();
 }
 // al pasar de paso se manda lo que respondió (aunque esté incompleto): la profe ve todo
