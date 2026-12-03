@@ -840,7 +840,7 @@ const PASOS_CANOPY=[
     c.append(el('p','ayuda','Probalo: encendé, largá a alguien y mirá las luces mientras cruza.'));
     return armar(c,'canopy',false);
   }},
-  {t:'Seguir el programa',g:'Más difícil',f(c){
+  {t:'Seguir el programa',g:'Parte 2',f(c){
     c.append(el('p','txt','Otro equipo armó este programa para el canopy. Antes de cargarlo en el dispositivo, hay que seguirlo a mano, momento por momento.'));
     progFijo(c,[EV('cuando aprietan el botón'),I1('prender luz roja'),I1('apagar luz verde'),I1('sumar 1 al contador'),EV('siempre, una y otra vez'),I1('si la distancia es menor que 100 cm'),I2('prender luz verde'),I2('apagar luz roja'),I1('si no: (nada)')]);
     const q=traza(c,'c-traza','Completá qué luz queda prendida y cuánto marca el contador después de cada momento.',
@@ -856,7 +856,7 @@ const PASOS_CANOPY=[
     const q2=opcion(c,'c-traza-100','En el momento 7 el sensor marcó 100 cm. ¿Por qué no se prendió la verde?',['Porque 100 no es menor que 100','Porque el sensor anda mal','Porque el contador es 2'],0,'«Menor que 100» deja afuera al 100.');
     return ()=>[q(),q2()];
   }},
-  {t:'Todo el grupo',g:'Más difícil',f(c){
+  {t:'Todo el grupo',g:'Parte 2',f(c){
     escena(c,FOTO('bolson-canopy','Una persona cruzando por el cable del canopy'),[
       'Los grupos son de '+N_GRUPO+' personas.',
       'Quien guía quiere saber cuándo cruzaron todas, sin contar con los dedos.']);
@@ -866,7 +866,7 @@ const PASOS_CANOPY=[
     const t=texto(c,'c-donde-cuenta','¿Dónde pusiste «sumar 1»? ¿Por qué ahí?','Opcional.');
     return ()=>[fx(),t()];
   }},
-  {t:'El viento',g:'Más difícil',f(c){
+  {t:'El viento',g:'Parte 2',f(c){
     escena(c,FOTO('bolson-canopy','Una persona cruzando por el cable del canopy'),[
       'El cuaderno de la base: «Domingo: con viento fuerte, una persona quedó frenada a mitad del cable media hora».',
       'La base suma un segundo sensor en la salida: un <b>anemómetro</b>, que mide el viento en km/h.',
@@ -878,7 +878,7 @@ const PASOS_CANOPY=[
     const fx=armar(c,'canopyViento',false,true);
     return ()=>[q1(),q2(),fx()];
   }},
-  {t:'Los datos',g:'Más difícil',f(c){
+  {t:'Los datos',g:'Parte 2',f(c){
     c.append(el('p','txt','El dispositivo guarda la hora en que sale y llega cada persona. Esto es lo que guardó con un grupo del sábado.'));
     tablaDatos(c,['Persona','Salió','Llegó'],[['1','10:00:00','10:00:40'],['2','10:02:00','10:02:45'],['3','10:04:00','10:04:38'],['4','10:06:00','10:08:10'],['5','10:09:00','10:09:42']]);
     const q=[
@@ -890,7 +890,7 @@ const PASOS_CANOPY=[
     ];
     return ()=>q.map(f=>f());
   }},
-  {t:'Variables: la persona frenada',g:'Más difícil',f(c){
+  {t:'Variables: la persona frenada',g:'Parte 2',f(c){
     c.append(el('p','txt','Si alguien queda frenada a mitad del cable, la base tiene que enterarse. Para eso el dispositivo tiene que recordar cosas mientras pasa el tiempo: eso es una variable.'));
     meta(c,['<b>segundos</b>: cuántos segundos lleva en el cable la persona que salió','<b>ocupada</b>: 1 si hay alguien en el cable, 0 si no']);
     const q1=opcion(c,'c-x1','La persona salió y el dispositivo hace «esperar 1 segundo, sumar 1 a segundos» una y otra vez. Después de 30 vueltas, ¿cuánto vale segundos?',['1','30','90'],1,'Suma 1 por segundo.');
@@ -901,7 +901,7 @@ const PASOS_CANOPY=[
     const fx=armar(c,'canopyFrenada',false,false,true);
     return ()=>[q1(),q2(),q3(),fx()];
   }},
-  {t:'Lo que guarda',g:'Más difícil',f(c){
+  {t:'Lo que guarda',g:'Parte 2',f(c){
     c.append(el('p','txt','El dispositivo ya funciona en la base del canopy. Pensá qué puede salir mal, y qué guarda.'));
     const q1=opcion(c,'c-doble','Quien guía apretó el botón dos veces sin querer. ¿Qué pasa con el contador?',['Cuenta una persona de más','No pasa nada','Se apaga'],0,'Cuenta apretadas, no personas.');
     const q2=texto(c,'c-datos','Si el dispositivo guarda la hora de cada salida y de cada llegada, ¿qué se sabe de cada persona?','','Por ejemplo…');
@@ -949,7 +949,7 @@ const PASOS_HUEMUL=[
     c.append(el('p','ayuda','Probalo: encendé, hacé que se acerque un huemul y que pase un auto.'));
     return armar(c,'huemul',false);
   }},
-  {t:'Seguir el programa',g:'Más difícil',f(c){
+  {t:'Seguir el programa',g:'Parte 2',f(c){
     c.append(el('p','txt','Otro equipo de guardaparques armó este programa. Antes de colgarlo en la curva, hay que seguirlo a mano, momento por momento.'));
     progFijo(c,[EV('siempre, una y otra vez'),I1('si la distancia es menor que 300 cm'),I2('prender el cartel'),I2('sumar 1 al contador'),I2('esperar 5 segundos'),I1('si no'),I2('apagar el cartel')]);
     const q=traza(c,'h-traza','Completá cómo queda el cartel y cuánto marca el contador después de cada momento.',
@@ -964,7 +964,7 @@ const PASOS_HUEMUL=[
     const q2=opcion(c,'h-traza-2','En el momento 4 el contador sumó otra vez, pero era el mismo huemul. ¿Qué pasó?',['Se quedó más de 5 segundos y lo contó dos veces','Llegó otro huemul','El sensor anda mal'],0,'El contador cuenta las veces que el programa pasa por ahí, no los huemules.');
     return ()=>[q(),q2()];
   }},
-  {t:'Contar los cruces',g:'Más difícil',f(c){
+  {t:'Contar los cruces',g:'Parte 2',f(c){
     escena(c,FOTO('huemul','Un huemul macho en el bosque'),[
       'Al equipo de guardaparques le sirve saber cuántas veces se acercan los huemules a la ruta.',
       'Así saben en qué época el tramo es más peligroso.']);
@@ -974,7 +974,7 @@ const PASOS_HUEMUL=[
     const t=texto(c,'h-arreglo','¿Qué le cambiaste para que cuente bien?','Opcional.');
     return ()=>[fx(),t()];
   }},
-  {t:'El radar',g:'Más difícil',f(c){
+  {t:'El radar',g:'Parte 2',f(c){
     escena(c,FOTO('ruta-siete-lagos','El Camino de los Siete Lagos'),[
       'Quien maneja rápido no llega a frenar, aunque vea el cartel.',
       'El equipo suma un <b>radar</b>: un segundo sensor que mide a cuántos km/h viene cada auto.',
@@ -986,7 +986,7 @@ const PASOS_HUEMUL=[
     const fx=armar(c,'huemulRadar',false,true);
     return ()=>[q1(),q2(),fx()];
   }},
-  {t:'Los datos',g:'Más difícil',f(c){
+  {t:'Los datos',g:'Parte 2',f(c){
     c.append(el('p','txt','El dispositivo estuvo una semana en la curva. Esto es lo que guardó el contador, día por día.'));
     tablaDatos(c,['Día','Huemules','De noche'],[['Lunes',2,2],['Martes',0,0],['Miércoles',3,2],['Jueves',1,1],['Viernes',4,3],['Sábado',0,0],['Domingo',2,1]]);
     const q=[
@@ -998,7 +998,7 @@ const PASOS_HUEMUL=[
     ];
     return ()=>q.map(f=>f());
   }},
-  {t:'Variables: el cartel espera',g:'Más difícil',f(c){
+  {t:'Variables: el cartel espera',g:'Parte 2',f(c){
     c.append(el('p','txt','El huemul se mete entre los árboles y a los pocos segundos vuelve a salir. Por eso el cartel tiene que quedar prendido 10 segundos después de que el sensor deja de verlo. Para eso, el dispositivo tiene que recordar cuánto falta: una variable.'));
     meta(c,['<b>segundos</b>: cuántos segundos faltan para apagar el cartel (una cuenta regresiva)']);
     const q1=opcion(c,'h-x1','El sensor ve al huemul y el programa hace «poner segundos en 10». Después, cada segundo, «sumar -1 a segundos». ¿Cuánto vale a los 4 segundos de que se fue?',['4','6','10'],1,'10 − 4 = 6.'),
@@ -1009,7 +1009,7 @@ const PASOS_HUEMUL=[
     const fx=armar(c,'huemulEspera',false,false,true);
     return ()=>[q1(),q2(),q3(),fx()];
   }},
-  {t:'Lo que guarda',g:'Más difícil',f(c){
+  {t:'Lo que guarda',g:'Parte 2',f(c){
     c.append(el('p','txt','El dispositivo ya funciona en la curva. Pensá qué puede salir mal, y qué guarda.'));
     const q1=opcion(c,'h-perro','Un perro se echó al lado del poste toda la tarde. ¿Qué pasa con el cartel?',['Queda prendido toda la tarde','Se apaga','Titila'],0,'Y quien maneja se acostumbra a verlo prendido.');
     const q2=texto(c,'h-datos','Si el dispositivo guarda la hora de cada huemul que se acerca, ¿a quién le sirve esa información? ¿A quién no se la darías?','','Por ejemplo…');
@@ -1065,7 +1065,7 @@ function pintar(){
   const sg=el('button','btn lleno grande',E.paso===PASOS.length-1?'Mandar y terminar →':'Mandar y seguir →');sg.type='button';
   sg.onclick=()=>{guardarPaso();irA(E.paso+1)};der.append(sg);
   nav.append(izq,der);c.append(nav);
-  if(E.paso===2){const n=el('p','ayuda','¡El dispositivo funciona! Ahora vienen los desafíos más difíciles.');n.style.textAlign='right';c.append(n)}
+  if(E.paso===2){const n=el('p','ayuda','¡El dispositivo funciona! Sigue la parte 2.');n.style.textAlign='right';c.append(n)}
   pintarLlego();
 }
 // al pasar de paso se manda lo que respondió (aunque esté incompleto): la profe ve todo
